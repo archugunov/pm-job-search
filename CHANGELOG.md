@@ -145,10 +145,108 @@ guidelines rather than from skills drifting.
   `/job-search` and `recommended-flow.md`, and `/apply`'s missing-CV error
   rewritten as a plain sentence.
 
+`sweep-smoke` then ran for the first time, giving `job-sweep` its first
+behavioural coverage. It had been written in 0.5.0 and held out of the release
+gate until one clean run validated it.
+
+Then the harness got its first unaided read, which is the part everything below
+follows from.
+
+- A cold-start run against the working tree was blind-passed before its judge
+  output was read — the first run in the corpus whose recall number means
+  anything, since every other transcript had been discussed before it was
+  labelled. Eleven rubric-covered problems found; the judge had reported two.
+  Blind recall 0.18 against verdict-level recall of 1.00, which is exactly the
+  saturation the README warns about, now measured instead of predicted.
+- Seven of the eleven were one cause: internal detail exposed to the user. That
+  is what the rest of this release is about.
+
+The linter's jargon rule turned out to be inverted, and grew a second rule.
+
+- `tier:` fired on the bold label "**BNPL rewards tier:**" in a proof-point
+  bullet, while the two real leaks in the same transcript — "filed with status
+  `new`" and "your tier rubric" — went unreported, because both patterns were
+  colon-anchored. One false positive and two misses from one rule.
+- New `lint.file-path` owns plugin-owned filenames and paths below `userdata/`.
+  Mechanically decidable, so it belongs in a script and in the gate rather than
+  in an advisory rubric — and it is the change that took the dominant defect
+  family out of the judged pool permanently. A bare `userdata/` stays legal: it
+  is the one folder a user has to be told, to put a CV in.
+
+`tone.md` was reaching correct verdicts and then coasting.
+
+- It now must report every instance of a recurring pattern rather than a sample.
+  On the blind-passed run it had returned FAIL on the strength of two findings
+  where eleven were available; the verdict was right and the enumeration was
+  not. Replayed, the same transcript yields 21.
+- Two worked examples added from the blind pass: a confirmation the conversation
+  had already settled, and deep reflective questions placed inside onboarding.
+- The replay surfaced a data problem. Five label files still carried tone judge
+  verdicts from before the previous tightening, so the "recall 0.33 → 1.00"
+  recorded at the time was not reproducible from `labels/`. They now hold the
+  replayed verdicts.
+
+The specs themselves turned out to be teaching the leaks.
+
+- `TONE.md` has always banned showing the user a file the plugin writes. Sixty
+  lines later it handed the model its template for confirming a write: `"Saved
+  as <path>."` A concrete example beats an abstract prohibition, which is why
+  every run in the corpus leaked a filename at exactly that moment. The template
+  now names what changed and never where it lives.
+- The same fix applied outward across ten skills, wherever a confirm-a-write
+  line named a path, a filename or a raw status value.
+- Product changes from the same pass: LinkedIn dropped from `/setup` (an
+  optional field whose value the user cannot judge at the moment of asking
+  belongs at the point of use), timezone derived from the city rather than
+  confirmed, role examples that no longer out-rank the person being asked, proof
+  points and moat deferred to `/today`, timeline and hard filters as open
+  questions rather than prescribed option lists, no "say go" gate before the
+  sweep, roles rendered as a table with no tier labels or scores, `/today`'s
+  heads-up items each carrying an action, and its pipeline state reduced to
+  counts and progress.
+- The open hard-filters question immediately earned itself: it drew out both of
+  the test persona's real red flags, neither of which was on the six-item
+  checklist it replaced.
+
+And the prompt wording is no longer locked.
+
+- "Use it verbatim, not paraphrased" is what let a spec example outrank the rule
+  it broke. Quoted prompts in a SKILL.md are now examples; `TONE.md` governs.
+  Step order, the substance of each ask, each step's explicit don'ts and the
+  interaction form a step specifies all still hold.
+- Trade-off, stated rather than discovered later: copy is now generated per run,
+  so run-to-run variance is real and a finding that appears once is weaker
+  evidence than it was.
+
+Three cold-start runs measured the result.
+
+- Lint reached PASS for the first time in the corpus — the file-name family is
+  gone from the product's chat copy end to end.
+- Conformance held PASS across two consecutive runs, having failed every run
+  before them.
+- Tone recorded its first human PASS, on the unlocked run, with every one of its
+  five findings marked agree. That is the holistic clause working as written,
+  and it localises the remaining problem precisely: finding precision is 1.00,
+  so it is the aggregation that over-fires, not the detection.
+- The gate has still never fired green. On the last run it was held open by a
+  single groundedness finding, adjudicated as real.
+- One defect class appeared that the locked runs had hidden: bundled asks. The
+  fixed strings had been enforcing one-ask-per-message by construction.
+
+`tests/judge-calibration/BACKLOG.md` is new, and exists because of a specific
+failure. Product observations from labelling passes were being written into each
+run's `notes` field, where `stats.py` does not read them and no test touches
+them. Three items had been sitting there since June and August and were still
+reproducing this week — one of them is the exact defect the newest tone verdict
+turns on. The backlog names the run each item came from, and separates items
+confirmed reproducing from items no journey can exercise.
+
 Known gaps, stated rather than implied: roughly half the skills and none of the
-six agents have end-to-end journey coverage; `active-loop`, `edge-recovery` and
-`sweep-smoke` have not been run since these changes; and the calibration corpus
-is spoiled for blind reads because its findings have been discussed in detail.
+six agents have end-to-end journey coverage; `active-loop` and `edge-recovery`
+have not been run since these changes; `/evaluate-position` has no journey at
+all, so two backlog items are visible in the spec and unconfirmable by
+transcript; and blind recall now rests on a single run, because every other
+transcript's capacity is spent.
 
 ---
 
