@@ -23,7 +23,7 @@ When the file crosses ~6 months of entries or starts feeling unscannable in one 
 
 **Surfaced in:** case-practice-below + case-practice-above end-to-end runs (`userdata/test-runs/2026-06-11/`)
 **Skill(s):** case-practice, cross-cutting (any skill where one sub-agent presents content and a later sub-agent comments on it)
-**Action:** verbatim-quote rule added to `plugin/skills/test-personas/SKILL.md` Phase 3 plugin-prompt template — sub-agents must paste prior-turn content verbatim when commenting on it rather than rewriting it. Same architectural family as the 2026-06-07 state-guardrails fix.
+**Action:** verbatim-quote rule added to `.claude/skills/test-personas/SKILL.md` Phase 3 plugin-prompt template — sub-agents must paste prior-turn content verbatim when commenting on it rather than rewriting it. Same architectural family as the 2026-06-07 state-guardrails fix.
 **Watch for:** any multi-turn flow where Turn N comments on content presented in Turn M (scoring, debrief, summarise, recap). The drift is sometimes minor (a word swap) but sometimes substantial — case-practice-above Q7 option B was completely re-written ("permissions overhaul, RICE 180 ... three deals lost ... ~12% on paid Slack workspaces" → "enterprise admin features ... dollar-weighted accounts ... revenue-at-risk ... two enterprise deals"), and Q8's metric drifted from "8 points + platform velocity doubled" to "rose 18% the following quarter." Both judges independently flagged this. The explicit-reminder-in-prompt strategy is insufficient on its own; the rule needs to be structural.
 
 ### 2026-06-11 — `case-practice-below` cannot reliably trigger gate-not-met with a Senior-PM persona
@@ -44,7 +44,7 @@ When the file crosses ~6 months of entries or starts feeling unscannable in one 
 
 **Surfaced in:** 4-journey comparison this run (`userdata/test-runs/2026-06-07/SUMMARY.md`)
 **Skill(s):** test-personas, cross-cutting (every sub-agent dispatch)
-**Action:** `plugin/skills/test-personas/SKILL.md` Phase 3 plugin-prompt template gained an explicit "State guardrails" section directing sub-agents to actually Read userdata files and never invent companies, dates, people, or events.
+**Action:** `.claude/skills/test-personas/SKILL.md` Phase 3 plugin-prompt template gained an explicit "State guardrails" section directing sub-agents to actually Read userdata files and never invent companies, dates, people, or events.
 **Watch for:** any new sub-agent dispatch (in test-personas or future skills) where the prompt doesn't tell the sub-agent EXACTLY which files to read and which fields to populate. Without that, sub-agents fabricate. With it, they're reliable. Empirical evidence: 2 PASS (active-loop, edge-recovery) vs 2 FAIL (cold-start, reflection) sorted cleanly by whether the prompt had state guardrails for the critical sub-agent.
 
 ### 2026-06-07 — /today brief-writer is the highest-leverage sub-agent for state guardrails

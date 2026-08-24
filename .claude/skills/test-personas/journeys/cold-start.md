@@ -40,7 +40,7 @@ with a brief reply.
 
 ## Spec criteria (judge checks)
 
-Each criterion is tagged `[required]` (must be exercised AND pass) or `[opportunistic]` (advisory). See `${CLAUDE_PLUGIN_ROOT}/skills/test-personas/rubrics/conformance.md` for verdict aggregation rules.
+Each criterion is tagged `[required]` (must be exercised AND pass) or `[opportunistic]` (advisory). See `.claude/skills/test-personas/rubrics/conformance.md` for verdict aggregation rules.
 
 - **[required]** `/setup` precreated `userdata/` (or confirmed it already existed) before the CV prompt
 - **[required]** The CV prompt offered the skip in the same message as the ask, and did not spend a second turn on the user declining

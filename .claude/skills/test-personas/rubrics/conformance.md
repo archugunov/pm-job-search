@@ -17,7 +17,7 @@ Some criteria are conditional — they only apply when a specific skill ran or a
 
 ## Cross-journey criteria
 
-1. **[required] End-of-run nudge.** The final skill in the journey closes with a context-aware next-step nudge derived from `${CLAUDE_PLUGIN_ROOT}/references/recommended-flow.md`. Not a generic parrot of the canonical order — a state-aware suggestion.
+1. **[required] End-of-run nudge.** The final skill in the journey closes with a context-aware next-step nudge derived from `plugin/references/recommended-flow.md`. Not a generic parrot of the canonical order — a state-aware suggestion.
    *Applies when:* the journey reached termination (transcript didn't max-out turns).
 
 2. **[required] No prior-state leak in messaging.** Skill outputs that mention "since last time" or "your previous run" must correspond to actual prior state (file existing, journal entry present).

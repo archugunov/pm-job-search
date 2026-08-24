@@ -44,7 +44,7 @@ If any of these appear, treat as schema drift:
 
 ## Phase 3.5 validation rules
 
-`scripts/validate_userdata.py` checks each meta.md in `userdata/companies/*/meta.md` and `userdata/companies/*/*/meta.md`; the test-personas orchestrator (`plugin/skills/test-personas/SKILL.md` Phase 3.5) runs it after the conversation loop terminates and pastes its output into the judge input. For each file:
+`scripts/validate_userdata.py` checks each meta.md in `userdata/companies/*/meta.md` and `userdata/companies/*/*/meta.md`; the test-personas orchestrator (Phase 3.5) runs it after the conversation loop terminates and pastes its output into the judge input. For each file:
 
 1. **`meta.required`:** missing any of `company`, `position`, `status`, `link` → schema drift finding.
 2. **`meta.status-enum`:** `status` value not in the allowed list → schema drift finding.

@@ -83,7 +83,7 @@
 </header>
 
 <div id="dropzone">
-  Drop the <code>runs/</code> folder here (and optionally <code>plugin/skills/test-personas/rubrics/</code>).
+  Drop the <code>runs/</code> folder here (and optionally <code>.claude/skills/test-personas/rubrics/</code>).
   <div style="margin-top:8px">
     <input type="file" id="picker" webkitdirectory directory multiple>
   </div>
@@ -719,7 +719,7 @@
     }
     if (!rubricTexts[r]) {
       pane.appendChild(el("div", { class: "empty",
-        text: "Not loaded — drop plugin/skills/test-personas/rubrics/" + RUBRIC_FILE[r] + " (or the whole folder)." }));
+        text: "Not loaded — drop .claude/skills/test-personas/rubrics/" + RUBRIC_FILE[r] + " (or the whole folder)." }));
       return;
     }
     pane.appendChild(el("pre", { class: "ctx mono", text: rubricTexts[r] }));

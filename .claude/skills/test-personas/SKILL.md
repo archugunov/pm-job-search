@@ -40,19 +40,19 @@ If the user's message is ambiguous, ask one clarifying question (Rule A) and sto
    mkdir -p userdata/test-runs/$RUN_DATE
    ```
 3. Read all four rubric files into memory (Read tool). Each is judged by its own sub-agent call in Phase 4 — never bundled:
-   - `${CLAUDE_PLUGIN_ROOT}/skills/test-personas/rubrics/groundedness.md`
-   - `${CLAUDE_PLUGIN_ROOT}/skills/test-personas/rubrics/coherence.md`
-   - `${CLAUDE_PLUGIN_ROOT}/skills/test-personas/rubrics/conformance.md`
-   - `${CLAUDE_PLUGIN_ROOT}/skills/test-personas/rubrics/tone.md`
-4. Read `${CLAUDE_PLUGIN_ROOT}/memory.md` — the reverse-chronological log of patterns surfaced in past runs. Passed to the judge as context (not as a checklist).
-5. Read the simulator prompt: `${CLAUDE_PLUGIN_ROOT}/skills/test-personas/simulator-prompt.md`.
-6. Read the judge prompt: `${CLAUDE_PLUGIN_ROOT}/skills/test-personas/judge-prompt.md`.
+   - `.claude/skills/test-personas/rubrics/groundedness.md`
+   - `.claude/skills/test-personas/rubrics/coherence.md`
+   - `.claude/skills/test-personas/rubrics/conformance.md`
+   - `.claude/skills/test-personas/rubrics/tone.md`
+4. Read `plugin/memory.md` — the reverse-chronological log of patterns surfaced in past runs. Passed to the judge as context (not as a checklist).
+5. Read the simulator prompt: `.claude/skills/test-personas/simulator-prompt.md`.
+6. Read the judge prompt: `.claude/skills/test-personas/judge-prompt.md`.
 
 ## Phase 1: Snapshot reset (per journey)
 
 Before each journey, reset `userdata/` to the journey's declared snapshot.
 
-1. Read the journey file `${CLAUDE_PLUGIN_ROOT}/skills/test-personas/journeys/<journey>.md`. Extract `snapshot:` from frontmatter.
+1. Read the journey file `.claude/skills/test-personas/journeys/<journey>.md`. Extract `snapshot:` from frontmatter.
 2. **Confirmation prompt before clobbering:** show the user what will happen and ask permission once per run (not per journey within a run):
 
    > "Each journey will reset `userdata/` from its declared snapshot under `tests/snapshots/`. Existing userdata content will be lost (test-run outputs are preserved between journeys). Continue?"
@@ -93,8 +93,8 @@ This is the heart of the harness.
 ### Setup for the loop
 
 1. Read the journey file. Extract `persona`, `snapshot`, `max_turns`, the `Opening message`, the `Mid-journey instructions`, the `Termination` conditions, and the `Spec criteria`.
-2. Read the persona file `${CLAUDE_PLUGIN_ROOT}/skills/test-personas/personas/<persona>.md`.
-3. **Read the SKILL.md of every skill the journey will invoke.** Parse the journey's `Opening message` (the first slash command) and the `Mid-journey instructions` section for `/pm-job-search:<name>` references. For each unique skill, Read `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` into memory. These are inlined verbatim into the plugin-under-test prompt each turn — the 2026-05-27 smoke test showed sub-agents improvise the question order when given only a path reference.
+2. Read the persona file `.claude/skills/test-personas/personas/<persona>.md`.
+3. **Read the SKILL.md of every skill the journey will invoke.** Parse the journey's `Opening message` (the first slash command) and the `Mid-journey instructions` section for `/pm-job-search:<name>` references. For each unique skill, Read `plugin/skills/<name>/SKILL.md` into memory. These are inlined verbatim into the plugin-under-test prompt each turn — the 2026-05-27 smoke test showed sub-agents improvise the question order when given only a path reference.
 4. Create the transcript file path: `TRANSCRIPT=userdata/test-runs/$RUN_DATE/$persona-$journey.md`.
 5. Initialize the transcript with a header:
 
@@ -150,7 +150,7 @@ This is turn N of a multi-turn conversation. Take ONE step per turn — typicall
 Specifically:
 
 - If the SKILL.md says "read every meta.md in `userdata/companies/`", run the reads — do not list companies, statuses, URLs, dates, or interviewers that aren't in the files you read.
-- Use the canonical field names defined in the SKILL.md and `${CLAUDE_PLUGIN_ROOT}/schemas/meta.md.schema.md` (e.g. `position:` not `role:`).
+- Use the canonical field names defined in the SKILL.md and `plugin/schemas/meta.md.schema.md` (e.g. `position:` not `role:`).
 - Never invent companies, dates, people, debrief filenames, journal entries, or events. Every concrete fact in your output must trace to either (a) a file you actually read, or (b) a user message in the transcript.
 - When the state is sparse or messy (empty profile sections, missing fields, duplicate folders), surface the gap explicitly — do not paper over it with fabricated content.
 
@@ -233,7 +233,7 @@ After the conversation loop terminates and BEFORE dispatching the judge, run bot
 
 Two scripts, two blocks:
 
-- `scripts/validate_userdata.py` — schema drift in the files the run wrote. Catches drift the transcript hides, e.g. a sub-agent inventing field names (`role:` vs `position:`) that propagate silently into downstream skills. Rules defined in `${CLAUDE_PLUGIN_ROOT}/schemas/*.schema.md`.
+- `scripts/validate_userdata.py` — schema drift in the files the run wrote. Catches drift the transcript hides, e.g. a sub-agent inventing field names (`role:` vs `position:`) that propagate silently into downstream skills. Rules defined in `plugin/schemas/*.schema.md`.
 - `scripts/lint_transcript.py` — structural violations in the transcript itself: bare fenced blocks used as chat summaries, references to skills or files that don't resolve, banned internal jargon in user-facing copy, prior-state prompts on a first run, and cadence numbers that don't trace to the user's own plan.
 
 ### Validation logic
@@ -280,7 +280,7 @@ For each of `groundedness`, `coherence`, `conformance`, `tone`:
 - `prompt:` is `judge-prompt.md` contents, followed by the labelled input blocks it specifies:
   - `--- TRANSCRIPT ---` the full transcript file contents
   - `--- RUBRIC: <NAME> ---` that one rubric file (read in Phase 0). For `conformance` only, append the journey file's own `Spec criteria` section verbatim.
-  - `--- MEMORY (context, not checklist) ---` `${CLAUDE_PLUGIN_ROOT}/memory.md` contents
+  - `--- MEMORY (context, not checklist) ---` `plugin/memory.md` contents
   - `--- METADATA ---` `journey`, `persona`, `snapshot`, `date`
 
 Each call returns a `## <Rubric name>` section with `### Findings` and `### Verdict`. Never send a judge more than one rubric, and never send it the deterministic blocks.
@@ -425,4 +425,4 @@ Gaps surfaced by the 2026-05-27 smoke test and the 2026-06-04 verification run. 
 
 ## Voice for this skill's own output
 
-This skill's own chat messages follow `${CLAUDE_PLUGIN_ROOT}/TONE.md` (plain prose, no fenced summaries, one ask per message, no preambles). The sub-agents' outputs are captured in transcripts and judged — they follow their own prompts.
+This skill's own chat messages follow `plugin/TONE.md` (plain prose, no fenced summaries, one ask per message, no preambles). The sub-agents' outputs are captured in transcripts and judged — they follow their own prompts.

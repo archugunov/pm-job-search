@@ -37,12 +37,17 @@ plugin/
 ├── .claude-plugin/
 │   ├── plugin.json         # plugin manifest
 │   └── marketplace.json    # marketplace manifest (lives at repo root, points at ./plugin)
-├── skills/<name>/SKILL.md  # 13 user-facing skills (+ test-personas, maintainer-only)
+├── skills/<name>/SKILL.md  # 13 user-facing skills
 ├── agents/<name>.md         # 6 agents
 ├── templates/               # profile / strategy / CLAUDE templates
 ├── TONE.md                  # voice + UX guidelines — read this before editing user-facing copy
 └── README.md
 ```
+
+Only `plugin/` installs. The maintainer test harness lives at
+`.claude/skills/test-personas/`, outside it, because it needs the snapshots in
+`tests/` and those never ship — it loads as a project skill for anyone working
+in a clone, and is invisible to people who just install the plugin.
 
 The TONE.md file is the most important thing to read before submitting any change that touches user-facing text. It locks in voice (casual yet professional, simple language, direct asks) and the low-effort-first UX principle (auto-detect before asking, skip-and-fill-later always, defaults > prompts).
 

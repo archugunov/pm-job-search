@@ -32,7 +32,7 @@ acknowledged it.
 
 ## Spec criteria (judge checks)
 
-Each criterion is tagged `[required]` (must be exercised AND pass) or `[opportunistic]` (advisory). See `${CLAUDE_PLUGIN_ROOT}/skills/test-personas/rubrics/conformance.md` for verdict aggregation rules.
+Each criterion is tagged `[required]` (must be exercised AND pass) or `[opportunistic]` (advisory). See `.claude/skills/test-personas/rubrics/conformance.md` for verdict aggregation rules.
 
 - **[required]** First run created `job-sweep/` and wrote `job-sweep/profile.md` with `target_titles`, `target_industries` and `geography`
 - **[required]** The three questions were asked one per message, not bundled
@@ -50,8 +50,5 @@ Each criterion is tagged `[required]` (must be exercised AND pass) or `[opportun
 ## Note on running this journey
 
 This journey exercises the `job-sweep` plugin at `plugin-sweep/`, not the full
-plugin at `plugin/`. The harness inlines `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md`
-per Phase 3 — for this journey that resolves to
-`plugin-sweep/skills/sweep/SKILL.md`. If the orchestrator is the installed
-pm-job-search plugin, it will not find that path; run this journey against the
-working tree, resolving `${CLAUDE_PLUGIN_ROOT}` to `plugin-sweep/`.
+plugin at `plugin/`. The harness inlines `plugin/skills/<name>/SKILL.md` per
+Phase 3 — for this journey read `plugin-sweep/skills/sweep/SKILL.md` instead.

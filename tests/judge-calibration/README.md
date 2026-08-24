@@ -77,7 +77,7 @@ Open `grade-judge.html` in a browser. No build step, no server, no network;
 everything stays in the tab and is checkpointed to `localStorage`.
 
 1. Drop the `runs/` folder onto the dropzone (and optionally
-   `plugin/skills/test-personas/rubrics/` to read rubric text alongside).
+   `.claude/skills/test-personas/rubrics/` to read rubric text alongside).
    **Use the folder picker or drag-and-drop, not "Choose files"** — a flat
    picker discards directory names, and four runs share the filename
    `maya-cold-start.judge.md`.
