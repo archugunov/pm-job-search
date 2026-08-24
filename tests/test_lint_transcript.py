@@ -92,7 +92,7 @@ def test_shell_command_in_bare_fence_is_allowed():
 
 def test_unterminated_fence_does_not_swallow_later_turns():
     text = transcript(("ASSISTANT", "```\nMon: apply"), ("ASSISTANT", "meta.md"))
-    assert rules(lint(text)) == [(1, "lint.fenced-summary"), (2, "lint.jargon")]
+    assert rules(lint(text)) == [(1, "lint.fenced-summary"), (2, "lint.file-path")]
 
 
 # --- lint.unresolved-ref -----------------------------------------------------
@@ -124,12 +124,18 @@ def test_plugin_root_path_trailing_punctuation_is_stripped():
 # --- lint.jargon -------------------------------------------------------------
 
 @pytest.mark.parametrize("term", [
-    "frontmatter", "tier_weights", "tier_thresholds", "meta.md",
-    "research-brief.md", "CLAUDE_PLUGIN_ROOT",
+    "frontmatter", "tier_weights", "tier_thresholds", "CLAUDE_PLUGIN_ROOT",
 ])
 def test_banned_terms_are_flagged(term):
     assert rules(lint(transcript(("ASSISTANT", f"I wrote the {term} for you.")))) \
         == [(1, "lint.jargon")]
+
+
+def test_tier_rubric_is_flagged():
+    """2026-08-22 turn 19 said "scored against your tier rubric" and nothing
+    fired, because the only tier rule was the colon form."""
+    text = transcript(("ASSISTANT", "Everything gets scored against your tier rubric."))
+    assert rules(lint(text)) == [(1, "lint.jargon")]
 
 
 @pytest.mark.parametrize("text", ["two P0 roles", "a P1 thread", "the P2 bucket"])
@@ -152,6 +158,21 @@ def test_prose_word_tier_is_not_flagged():
     """'Tier' as a column header or plain word is fine — only the YAML key
     form leaks. This is the distinction the 2026-07-11 judge got right."""
     assert lint(transcript(("ASSISTANT", "The Tier column shows how they rank."))) == []
+
+
+def test_bold_label_ending_in_a_colon_is_not_the_yaml_key():
+    """2026-08-22 turn 11. "**BNPL rewards tier:**" is a proof-point label in
+    ordinary English, and the old colon-anchored rule read it as the field."""
+    text = transcript(("ASSISTANT",
+                       "- **BNPL rewards tier:** Took it from concept to launch."))
+    assert lint(text) == []
+
+
+def test_backtick_value_form_of_status_is_flagged():
+    """The other shape the product emits: "filed with status `new`" has no
+    colon, so the key-form rule never saw it (2026-08-22 turn 19)."""
+    text = transcript(("ASSISTANT", "Everything that survives is filed with status `new`."))
+    assert rules(lint(text)) == [(1, "lint.jargon")]
 
 
 def test_jargon_inside_a_fenced_block_is_not_flagged():
@@ -177,7 +198,69 @@ def test_masking_preserves_length_so_quotes_stay_aligned():
 
 def test_non_shell_inline_code_is_still_scanned():
     text = transcript(("ASSISTANT", "It lives in `meta.md` under your company folder."))
-    assert rules(lint(text)) == [(1, "lint.jargon")]
+    assert rules(lint(text)) == [(1, "lint.file-path")]
+
+
+# --- lint.file-path ----------------------------------------------------------
+
+@pytest.mark.parametrize("name", [
+    "profile.md", "strategy.md", "journal.md", "applications.md", "meta.md",
+    "research-brief.md", "cv.md", "daily-brief-2026-08-22.md",
+    "interview-prep-2026-08-22.md",
+])
+def test_plugin_owned_filenames_are_flagged(name):
+    assert rules(lint(transcript(("ASSISTANT", f"Saved to {name}.")))) \
+        == [(1, "lint.file-path")]
+
+
+def test_userdata_paths_are_flagged():
+    text = transcript(("ASSISTANT", "Nothing in userdata/companies/ yet."))
+    assert rules(lint(text)) == [(1, "lint.file-path")]
+
+
+def test_bare_userdata_folder_is_allowed():
+    """The one path the user has to be told: they cannot drop a CV into a
+    folder nobody named. Everything below it is still the plugin's business."""
+    assert lint(transcript(("ASSISTANT", "Drop your CV into userdata/ — any format."))) == []
+
+
+def test_a_filename_inside_a_userdata_path_reports_once():
+    """`userdata/profile.md` is one leak, not two."""
+    found = lint(transcript(("ASSISTANT", "Wrote userdata/profile.md for you.")))
+    assert rules(found) == [(1, "lint.file-path")]
+
+
+def test_a_deep_path_with_a_dated_filename_reports_once():
+    """Regression from the 2026-08-23 run: `userdata/outputs/daily-brief-
+    2026-08-23.md` reported three times, because the overlap guard only looked
+    nine characters back and the intervening `outputs/` pushed it out of range."""
+    found = lint(transcript(("ASSISTANT",
+                             "Saved to `userdata/outputs/daily-brief-2026-08-23.md`.")))
+    assert rules(found) == [(1, "lint.file-path")]
+
+
+def test_each_distinct_file_in_a_turn_reports_separately():
+    """A wrap-up naming three files is three leaks — collapsing them to one
+    understates a turn the user reads as wall-to-wall plumbing."""
+    text = transcript(("ASSISTANT", "Wrote profile.md, strategy.md and journal.md."))
+    assert rules(lint(text)) == [(1, "lint.file-path")] * 3
+
+
+def test_repeated_file_reference_carries_a_count():
+    text = transcript(("ASSISTANT", "Drop it in cv.md — cv.md is the master."))
+    found = [f for f in lint(text) if f.rule == "lint.file-path"]
+    assert len(found) == 1 and "(2×)" in found[0].detail
+
+
+def test_ordinary_prose_about_a_cv_is_not_a_file_path():
+    """The rule targets filenames, not the concept. "your CV" is how the copy
+    should read once the paths come out."""
+    assert lint(transcript(("ASSISTANT", "Drop your CV in and I'll read it."))) == []
+
+
+def test_skill_names_are_not_file_paths():
+    text = transcript(("ASSISTANT", "Next up: /pm-job-search:job-search."))
+    assert lint(text) == []
 
 
 # --- quoting -----------------------------------------------------------------
@@ -268,19 +351,59 @@ def test_cadence_rule_is_skipped_without_a_userdata_tree():
 # to what the rules actually catch. Regenerate deliberately, never reflexively.
 
 CORPUS_BASELINE = {
+    ("2026-06-07/contrarian-edge-recovery.md", 1, "lint.file-path"),
     ("2026-06-07/contrarian-edge-recovery.md", 1, "lint.jargon"),
-    ("2026-06-07/contrarian-edge-recovery.md", 5, "lint.jargon"),
+    ("2026-06-07/contrarian-edge-recovery.md", 5, "lint.file-path"),
     ("2026-06-07/diego-reflection.md", 2, "lint.jargon"),
-    ("2026-06-07/maya-active-loop.md", 3, "lint.jargon"),
-    ("2026-06-07/maya-cold-start.md", 17, "lint.jargon"),
+    ("2026-06-07/maya-active-loop.md", 3, "lint.file-path"),
+    ("2026-06-07/maya-active-loop.md", 6, "lint.file-path"),
+    ("2026-06-07/maya-active-loop.md", 8, "lint.file-path"),
+    ("2026-06-07/maya-cold-start.md", 15, "lint.file-path"),
+    ("2026-06-07/maya-cold-start.md", 17, "lint.file-path"),
+    ("2026-06-07/maya-cold-start.md", 19, "lint.file-path"),
+    ("2026-06-11/maya-case-practice-above.md", 10, "lint.file-path"),
+    ("2026-06-11/maya-case-practice-below.md", 10, "lint.file-path"),
     ("2026-07-11/diego-reflection.md", 3, "lint.jargon"),
     ("2026-07-11/diego-reflection.md", 4, "lint.jargon"),
+    ("2026-07-11/maya-cold-start.md", 9, "lint.file-path"),
+    ("2026-07-11/maya-cold-start.md", 10, "lint.file-path"),
+    ("2026-07-11/maya-cold-start.md", 17, "lint.file-path"),
     ("2026-07-11/maya-cold-start.md", 17, "lint.jargon"),
     ("2026-07-11/maya-cold-start.md", 23, "lint.jargon"),
+    ("2026-08-04/maya-cold-start-cv.md", 2, "lint.file-path"),
+    ("2026-08-04/maya-cold-start-cv.md", 10, "lint.file-path"),
+    ("2026-08-04/maya-cold-start-cv.md", 11, "lint.file-path"),
+    ("2026-08-04/maya-cold-start-cv.md", 13, "lint.file-path"),
+    ("2026-08-04/maya-cold-start.md", 1, "lint.file-path"),
+    ("2026-08-04/maya-cold-start.md", 19, "lint.file-path"),
+    ("2026-08-04/maya-cold-start.md", 23, "lint.file-path"),
+    ("2026-08-07/maya-cold-start.md", 1, "lint.file-path"),
+    ("2026-08-10/maya-cold-start.md", 1, "lint.file-path"),
+    ("2026-08-10/maya-cold-start.md", 16, "lint.file-path"),
     ("2026-08-10/maya-cold-start.md", 16, "lint.jargon"),
     ("2026-08-10/maya-cold-start.md", 20, "lint.jargon"),
     ("2026-08-10/maya-cold-start.md", 21, "lint.jargon"),
-    ("2026-08-10/maya-cold-start.md", 23, "lint.jargon"),
+    ("2026-08-10/maya-cold-start.md", 23, "lint.file-path"),
+    ("2026-08-10/maya-cold-start.md", 24, "lint.file-path"),
+    # 2026-08-22 is the run the file-path rule was written from: the blind pass
+    # flagged plugin-owned filenames in six turns and the judge reported two of
+    # them. Turn 11's old `tier:` hit was a false positive and is gone.
+    ("2026-08-22/maya-cold-start.md", 1, "lint.file-path"),
+    ("2026-08-22/maya-cold-start.md", 17, "lint.file-path"),
+    ("2026-08-22/maya-cold-start.md", 19, "lint.file-path"),
+    ("2026-08-22/maya-cold-start.md", 19, "lint.jargon"),
+    ("2026-08-22/maya-cold-start.md", 21, "lint.file-path"),
+    ("2026-08-22/maya-cold-start.md", 22, "lint.file-path"),
+    ("2026-08-22/maya-cold-start.md", 23, "lint.file-path"),
+    # 2026-08-23 is a job-sweep run, not pm-job-search. Both hits are the CV
+    # drop line naming `cv.md` — the shared references/cv-extraction.md copy
+    # that was rewritten the same day, so the next sweep run should be clean.
+    ("2026-08-23/maya-sweep-smoke.md", 1, "lint.file-path"),
+    ("2026-08-23/maya-sweep-smoke.md", 5, "lint.file-path"),
+    # 2026-08-23 cold-start: turns 1-19 are clean. The only findings are /today
+    # naming the two files it had just written, which the SKILL.md rule added
+    # after this run now forbids. Two findings, one turn, one tuple.
+    ("2026-08-23/maya-cold-start.md", 20, "lint.file-path"),
 }
 
 
@@ -320,3 +443,49 @@ def test_august_run_pins_the_judge_disagreement():
     found = lint_transcript(p.read_text(), PLUGIN, SNAPSHOTS / "empty", None)[0]
     turns = {f.turn for f in found if f.rule == "lint.jargon"}
     assert {20, 21} <= turns
+
+
+# --- both plugins resolve ----------------------------------------------------
+
+def test_job_sweep_skill_reference_resolves():
+    """Regression: the regex matched `/pm-job-search:` only, so this rule was
+    silently inert on sweep-smoke runs — it reported nothing and read as a pass."""
+    assert lint(transcript(("ASSISTANT", "Run /job-sweep:sweep next week."))) == []
+
+
+def test_missing_job_sweep_skill_is_flagged():
+    found = lint(transcript(("ASSISTANT", "Run /job-sweep:nonesuch.")))
+    assert rules(found) == [(1, "lint.unresolved-ref")]
+    assert "/job-sweep:nonesuch" in found[0].detail
+
+
+def test_unknown_namespace_is_reported_not_skipped():
+    """A namespace with no configured tree must not silently pass."""
+    roots = {"pm-job-search": PLUGIN}
+    text = transcript(("ASSISTANT", "Run /job-sweep:sweep."))
+    found = lint_transcript(text, roots)[0]
+    assert rules(found) == [(1, "lint.unresolved-ref")]
+    assert "no plugin tree configured" in found[0].detail
+
+
+def test_plugin_root_path_resolving_under_either_tree_passes():
+    """`${CLAUDE_PLUGIN_ROOT}` means whichever plugin is running and the
+    transcript doesn't say which, so resolving under either tree counts. A
+    false finding here would reach the judge as fact."""
+    # references/TONE.md exists ONLY under plugin-sweep, so this genuinely
+    # exercises the sibling tree rather than resolving under plugin/ anyway.
+    text = transcript(("ASSISTANT", "See ${CLAUDE_PLUGIN_ROOT}/references/TONE.md."))
+    assert [f for f in lint(text) if f.rule == "lint.unresolved-ref"] == []
+
+
+def test_plugin_root_path_missing_from_both_trees_is_flagged():
+    text = transcript(("ASSISTANT", "See ${CLAUDE_PLUGIN_ROOT}/nope/missing.md."))
+    refs = [f for f in lint(text) if f.rule == "lint.unresolved-ref"]
+    assert len(refs) == 1
+
+
+def test_default_roots_registers_both_plugins():
+    from lint_transcript import default_roots
+    roots = default_roots(PLUGIN)
+    assert set(roots) == {"pm-job-search", "job-sweep"}
+    assert roots["job-sweep"].name == "plugin-sweep"

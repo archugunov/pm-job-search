@@ -17,6 +17,7 @@ Rules, and what each needs:
   lint.fenced-summary      transcript only
   lint.unresolved-ref      transcript + plugin/ tree
   lint.jargon              transcript only
+  lint.file-path           transcript only
   lint.prior-state-prompt  transcript + the snapshot the run started from
   lint.hardcoded-cadence   transcript + the userdata/ tree the run produced
 
@@ -50,24 +51,53 @@ SHELL_START_RE = re.compile(
     r"|open|sh|bash|zsh|chmod|mkdir|mv|cp|rm|echo|export|\./)\b"
 )
 
-SKILL_REF_RE = re.compile(r"/pm-job-search:([A-Za-z0-9_-]+)")
+# Both plugins in this repo, so a job-sweep transcript gets checked too. The
+# regex used to match `/pm-job-search:` only, which made this rule silently
+# inert on sweep-smoke runs — it reported nothing and looked like a pass.
+SKILL_REF_RE = re.compile(r"/(pm-job-search|job-sweep):([A-Za-z0-9_-]+)")
 ROOT_REF_RE = re.compile(r"\$\{CLAUDE_PLUGIN_ROOT\}/([A-Za-z0-9_./-]+)")
 
 # Flat ban, not "jargon without explanation". The largest measured source of
 # judge disagreement in the corpus was three findings arguing about whether
 # `meta.md` / `status: new` / `tier: unscored` counted as explained. As a flat
 # ban that argument cannot occur, and it is the better product rule anyway.
+# The `(?<!\w\s)` guard on the two key forms separates a frontmatter key from
+# an ordinary word that happens to precede a colon. `**BNPL rewards tier:**` in
+# a proof-point bullet is English; `` `tier: unscored` `` is the field. Without
+# the guard the rule fired on the bullet and, being colon-anchored, missed both
+# real leaks in the same run (2026-08-22 turns 11 and 19) — a false positive and
+# two misses from one pattern. The backtick-value alternative catches the other
+# shape the product actually emits: "filed with status `new`".
 JARGON = [
     ("frontmatter", re.compile(r"\bfrontmatter\b", re.IGNORECASE)),
     ("tier_weights", re.compile(r"\btier_weights\b")),
     ("tier_thresholds", re.compile(r"\btier_thresholds\b")),
-    ("meta.md", re.compile(r"\bmeta\.md\b")),
-    ("research-brief.md", re.compile(r"\bresearch-brief\.md\b")),
+    ("tier rubric", re.compile(r"\btier\s+rubric\b", re.IGNORECASE)),
     ("P0/P1/P2", re.compile(r"\bP[012]\b")),
-    ("status:", re.compile(r"\bstatus:")),
-    ("tier:", re.compile(r"\btier:")),
+    ("status:", re.compile(r"(?<!\w\s)\bstatus\s*:|\bstatus\s+`")),
+    ("tier:", re.compile(r"(?<!\w\s)\btier\s*:")),
     ("CLAUDE_PLUGIN_ROOT", re.compile(r"CLAUDE_PLUGIN_ROOT")),
 ]
+
+# Files the plugin owns and the user never authors. Naming one in chat is the
+# single most common way internal detail reaches the user — it accounted for
+# seven of the eleven findings in the 2026-08-22 blind pass, of which the judge
+# reported two. Mechanically decidable, so it belongs here and not in a rubric.
+# `cv.md` is on the list deliberately: the user does place that file, but they
+# should be told a folder in plain words, not a filename.
+PLUGIN_FILES = [
+    "profile.md", "strategy.md", "journal.md", "applications.md",
+    "meta.md", "research-brief.md", "cv.md", "help.md", "integrations.md",
+]
+PLUGIN_FILE_RE = re.compile(
+    r"\b(" + "|".join(re.escape(f) for f in PLUGIN_FILES) + r")\b"
+    r"|\b((?:daily-brief|interview-prep|interview-debrief|offer-evaluation|cv)"
+    r"-[0-9A-Za-z*<>-]+\.md)\b"
+)
+# A bare `userdata/` is allowed: it is the one folder the user physically puts a
+# file into, and no wording avoids naming it. Anything BELOW it is the plugin's
+# own structure and has no business in chat.
+USERDATA_PATH_RE = re.compile(r"\buserdata/[A-Za-z0-9_*.<>-]+[A-Za-z0-9_*./<>-]*")
 
 PRIOR_STATE_RE = re.compile(
     r"since (?:the )?last time|since we last|since your last|since you last"
@@ -175,18 +205,41 @@ def check_fenced_summary(turns: list[Turn]) -> list[Finding]:
     return out
 
 
-def check_unresolved_refs(turns: list[Turn], plugin: Path) -> list[Finding]:
+def default_roots(plugin: Path) -> dict[str, Path]:
+    """The two plugins this repo ships. `plugin-sweep` is only registered when
+    it is actually there, so a caller pointing at some other tree gets an
+    explicit 'no plugin tree configured' finding rather than a false pass."""
+    roots = {"pm-job-search": Path(plugin)}
+    sweep = Path(plugin).parent / "plugin-sweep"
+    if sweep.is_dir():
+        roots["job-sweep"] = sweep
+    return roots
+
+
+def check_unresolved_refs(turns: list[Turn], roots: dict[str, Path]) -> list[Finding]:
+    """`roots` maps a slash-command namespace to the plugin tree that owns it.
+    A namespace with no configured root is reported, not skipped — silently
+    passing an unresolvable reference is the failure this rule exists to stop."""
     out = []
     for t in turns:
         if t.role != "ASSISTANT":
             continue
         for m in SKILL_REF_RE.finditer(t.body):
-            if not (plugin / "skills" / m.group(1)).is_dir():
+            ns, name = m.group(1), m.group(2)
+            root = roots.get(ns)
+            if root is None:
                 out.append(Finding(t.number, "lint.unresolved-ref",
-                                   f"/pm-job-search:{m.group(1)} — no such skill"))
+                                   f"/{ns}:{name} — no plugin tree configured for "
+                                   f"'{ns}', cannot resolve"))
+            elif not (root / "skills" / name).is_dir():
+                out.append(Finding(t.number, "lint.unresolved-ref",
+                                   f"/{ns}:{name} — no such skill"))
+        # ${CLAUDE_PLUGIN_ROOT} means whichever plugin is running, and the
+        # transcript does not say which. Resolving under ANY configured tree
+        # counts: a false finding here would be reported to the judge as fact.
         for m in ROOT_REF_RE.finditer(t.body):
             rel = m.group(1).rstrip(".,;:!?)\"'`")
-            if not (plugin / rel).exists():
+            if not any((r / rel).exists() for r in roots.values()):
                 out.append(Finding(t.number, "lint.unresolved-ref",
                                    f"${{CLAUDE_PLUGIN_ROOT}}/{rel} — no such file"))
     return out
@@ -207,6 +260,41 @@ def check_jargon(turns: list[Turn]) -> list[Finding]:
             out.append(Finding(t.number, "lint.jargon",
                                f"'{label}'{times} in user-facing text: "
                                f"\"{_quote(prose, hits[0].start())}\""))
+    return out
+
+
+def check_file_path(turns: list[Turn]) -> list[Finding]:
+    """Plugin-owned filenames and `userdata/` paths in user-facing copy.
+
+    Separate from lint.jargon so the two can be read apart: jargon is a term the
+    user has no reason to know, this is the plugin narrating its own storage.
+    One finding per turn per distinct token, so a turn that names four files
+    reports four times rather than collapsing to one."""
+    out = []
+    for t in turns:
+        if t.role != "ASSISTANT":
+            continue
+        prose = strip_fences(t.body)
+        masked = mask_shell_spans(prose)
+        seen: dict[str, int] = {}
+        first: dict[str, int] = {}
+        # Spans of every `userdata/...` path, so a filename sitting inside one
+        # is not counted a second time. `userdata/outputs/daily-brief-x.md` is
+        # one leak; reporting it as three (the path, the filename, and again as
+        # a dated-brief match) overstates the turn and makes the count useless.
+        paths = [(m.start(), m.end()) for m in USERDATA_PATH_RE.finditer(masked)]
+        for rx in (USERDATA_PATH_RE, PLUGIN_FILE_RE):
+            for m in rx.finditer(masked):
+                token = m.group(0)
+                if rx is PLUGIN_FILE_RE and any(s <= m.start() < e for s, e in paths):
+                    continue  # already reported as the path it sits in
+                seen[token] = seen.get(token, 0) + 1
+                first.setdefault(token, m.start())
+        for token in sorted(first, key=first.get):
+            times = f" ({seen[token]}×)" if seen[token] > 1 else ""
+            out.append(Finding(t.number, "lint.file-path",
+                               f"'{token}'{times} named in user-facing text: "
+                               f"\"{_quote(prose, first[token])}\""))
     return out
 
 
@@ -275,13 +363,19 @@ def snapshot_name(text: str) -> str | None:
     return re.sub(r"\s*\(.*\)\s*$", "", m.group(1)).strip() or None
 
 
-def lint_transcript(text: str, plugin: Path, snapshot: Path | None = None,
+def lint_transcript(text: str, plugin: Path | dict[str, Path],
+                    snapshot: Path | None = None,
                     userdata: Path | None = None) -> tuple[list[Finding], list[str]]:
-    """Returns (findings, names of rules that could not be checked)."""
+    """Returns (findings, names of rules that could not be checked).
+
+    `plugin` is either the pm-job-search tree (its sibling `plugin-sweep` is
+    inferred) or an explicit {namespace: root} map."""
     turns = parse_turns(text)
+    roots = plugin if isinstance(plugin, dict) else default_roots(plugin)
     findings = (check_fenced_summary(turns)
-                + check_unresolved_refs(turns, plugin)
-                + check_jargon(turns))
+                + check_unresolved_refs(turns, roots)
+                + check_jargon(turns)
+                + check_file_path(turns))
     skipped = []
     if snapshot is not None:
         findings += check_prior_state_prompt(turns, snapshot)

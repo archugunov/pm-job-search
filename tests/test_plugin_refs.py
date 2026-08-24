@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from lint_transcript import ROOT_REF_RE, SKILL_REF_RE
+from lint_transcript import ROOT_REF_RE, SKILL_REF_RE, default_roots
 
 ROOT = Path(__file__).resolve().parent.parent
 PLUGINS = [ROOT / "plugin", ROOT / "plugin-sweep"]
@@ -52,10 +52,13 @@ def test_plugin_root_references_resolve(path):
 
 @pytest.mark.parametrize("path", markdown_files(), ids=lambda p: str(p.name))
 def test_skill_references_resolve(path):
-    """`/pm-job-search:<name>` must name a real skill directory."""
-    skills = ROOT / "plugin" / "skills"
-    missing = sorted({m.group(1) for m in SKILL_REF_RE.finditer(path.read_text())
-                      if not (skills / m.group(1)).is_dir()})
+    """`/pm-job-search:<name>` and `/job-sweep:<name>` must each name a real
+    skill directory in the plugin that owns that namespace."""
+    roots = default_roots(ROOT / "plugin")
+    missing = sorted({f"/{m.group(1)}:{m.group(2)}"
+                      for m in SKILL_REF_RE.finditer(path.read_text())
+                      if m.group(1) not in roots
+                      or not (roots[m.group(1)] / "skills" / m.group(2)).is_dir()})
     assert missing == [], f"{path.relative_to(ROOT)} -> {missing}"
 
 
