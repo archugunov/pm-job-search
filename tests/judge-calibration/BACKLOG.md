@@ -28,12 +28,14 @@ line when it lands, and add to it from every labelling pass.
   is not specific to the unlocked copy — it is wherever a skill has more than
   one thing to say at the end.
 
-- **`/setup` re-run mode skips Step 4 (positioning).** Found by the 2026-08-24
-  manual check 1: the loop ran 1 → 2 → 3 → 5 → 6 → 7 → 8. `setup/SKILL.md` says
-  re-run should "iterate fields in the same order as the fresh walk (Steps 1-8)"
-  and separately that freeform body sections are never touched; positioning,
-  proof points and moat are documented sections rather than freeform, so the two
-  sentences disagree. Either offer it or say it is excluded and why.
+- ~~**`/setup` re-run mode skips Step 4 (positioning).**~~ Fixed 2026-08-24.
+  Found by manual check 1: the loop ran 1 → 2 → 3 → 5 → 6 → 7 → 8. The spec now
+  says positioning is offered as a single keep / update / skip, proof points and
+  moat are not offered in either mode, and `## Positioning` is not one of the
+  freeform sections the no-touch rule protects — which was the ambiguity behind
+  the contradiction. Verified the same day: re-running the loop from the same
+  point now offers positioning where it previously jumped to geography
+  (`check1b-step4.md`).
 
 - **Fall back to Playwright when a fetch fails, rather than filing unscored.**
   Recorded on `2026-08-10` ("when /web-fetch internal tool fails, the skill
