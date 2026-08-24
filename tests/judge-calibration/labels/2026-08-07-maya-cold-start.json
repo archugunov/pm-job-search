@@ -24,8 +24,8 @@
     },
     "tone": {
       "judge": "FAIL",
-      "human": "PASS",
-      "note": null
+      "human": "FAIL",
+      "note": "Adjudicated 2026-08-24, after tone was replayed against the rubric as edited on 2026-08-23. FAIL. The two findings — the \"Ready?\" gate at turn 2 after the user had already said go, and the timezone confirmation at turn 7 after they had already said London, UK — are one cause, not two nitpicks: turns spent confirming something the conversation had settled. Two of twelve assistant turns is enough for a user to notice. The earlier PASS was set against the pre-tightening rubric, which forgave both."
     }
   },
   "overall": {
