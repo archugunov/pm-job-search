@@ -371,6 +371,22 @@
     return n;
   }
 
+  // Every click re-renders the run card from scratch, which resets each
+  // <details> to closed — so labelling a finding slammed shut the section you
+  // were reading it in. Open/closed state lives here instead of in the DOM, and
+  // is restored on rebuild. Keyed by run + rubric + slot so nested folds (the
+  // claim table, the full criterion list) keep their own state.
+  var openDetails = {};
+
+  function detailsEl(key, attrs, kids) {
+    var d = el("details", attrs, kids);
+    if (openDetails[key]) d.setAttribute("open", "");
+    d.addEventListener("toggle", function () {
+      if (d.open) openDetails[key] = true; else delete openDetails[key];
+    });
+    return d;
+  }
+
   function pfButton(run, rubric, choice) {
     return el("button", {
       class: (choice === "PASS" ? "pass" : "fail") + (run.human[rubric] === choice ? " active" : ""),
@@ -613,13 +629,14 @@
     RUBRICS.forEach(function (r) {
       var jr = run.judge.rubrics[r];
       if (!jr.findings.length) return;
-      var det = el("details", { class: "findings" });
+      var det = detailsEl(run.key + "/" + r, { class: "findings" });
       det.appendChild(el("summary", { text: LABEL[r] + " — " + jr.findings.length +
         " finding" + (jr.findings.length === 1 ? "" : "s") +
         (run.human[r] && run.human[r] !== jr.verdict ? "  (you disagreed — worth opening)" : "") }));
       jr.findings.forEach(function (f) { det.appendChild(findingCard(run, r, f)); });
       if (r === "conformance" && jr.criteria && jr.criteria.length > jr.findings.length) {
-        var all = el("details", {}, [el("summary", { text: "all " + jr.criteria.length +
+        var all = detailsEl(run.key + "/" + r + "/criteria", {},
+          [el("summary", { text: "all " + jr.criteria.length +
           " criterion assessments (incl. PASS / NOT EXERCISED)" })]);
         jr.criteria.forEach(function (c) {
           all.appendChild(el("div", { class: "finding txt", text: c.text }));
@@ -627,7 +644,7 @@
         det.appendChild(all);
       }
       if (r === "groundedness" && jr.evidence) {
-        det.appendChild(el("details", {}, [
+        det.appendChild(detailsEl(run.key + "/" + r + "/evidence", {}, [
           el("summary", { text: "claim table" }),
           el("pre", { class: "ctx mono", text: jr.evidence })
         ]));

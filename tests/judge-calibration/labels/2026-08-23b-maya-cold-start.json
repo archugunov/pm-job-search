@@ -1,0 +1,66 @@
+{
+  "run": "2026-08-23b/maya-cold-start",
+  "labeller": null,
+  "verdicts": {
+    "lint": {
+      "judge": "PASS",
+      "human": null,
+      "note": null
+    },
+    "groundedness": {
+      "judge": "FAIL",
+      "human": null,
+      "note": null
+    },
+    "coherence": {
+      "judge": "FAIL",
+      "human": null,
+      "note": null
+    },
+    "conformance": {
+      "judge": "PASS",
+      "human": null,
+      "note": null
+    },
+    "tone": {
+      "judge": "FAIL",
+      "human": null,
+      "note": null
+    }
+  },
+  "overall": {
+    "judge": "FAIL"
+  },
+  "findings": [
+    {
+      "rubric": "groundedness",
+      "turn": 18,
+      "summary": "\"Paddle, Plum and Tide — three more roles scoring as high as Lendable\" — turn 15's table holds five roles across those three companies, and no score was ever shown to the user",
+      "human": null,
+      "note": "The two judge calls split on this one. Call 1 failed it; call 2 passed it, treating the tier scores stored in meta.md as grounding even though the user never saw them. This is the only thing holding the gate closed on this run."
+    },
+    {
+      "rubric": "tone",
+      "turn": 12,
+      "summary": "Rule A — cadence confirmation and the automation offer bundled into one message",
+      "human": null,
+      "note": null
+    },
+    {
+      "rubric": "tone",
+      "turn": 15,
+      "summary": "Rule A — a file-these-two offer stacked under a which-do-you-want ask; the first was dropped and never picked back up",
+      "human": null,
+      "note": null
+    },
+    {
+      "rubric": "tone",
+      "turn": 15,
+      "summary": "The \"Why it fits\" column carries three reasons the role does NOT fit (\"wrong country\", \"Berlin relocation\", \"Spain-remote only\")",
+      "human": null,
+      "note": null
+    }
+  ],
+  "notes": "First run with the verbatim prompt wording unlocked, so all copy here was written fresh by the model against TONE.md rather than recited.\n\nThe tone question worth deciding: the judge said \"the voice itself is clean throughout\" and failed the run on bundled asks. No internal vocabulary, no file names, no raw state values — lint came back fully clean for the first time in the corpus. If the voice is genuinely fine and what is left is a conversation-discipline problem, this run is a candidate for the rubric's first human PASS on tone, which the corpus has never had.\n\nAgainst that: Rule A is inside tone's remit, the bundling recurs across two turns rather than appearing once, and at turn 15 it visibly cost the user a decision neither side picked back up.\n\nGroundedness needs adjudicating separately — see the finding above.",
+  "blind": null
+}
