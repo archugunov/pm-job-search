@@ -30,7 +30,7 @@ without adopting the pipeline tracker.
 
 ---
 
-## [Unreleased]
+## [0.6.0] — 2026-08-24
 
 Continues 0.5.0's inversion. Two independent judge readings of the same
 transcript split 4:1 on hard violations, and every disagreement was about a
