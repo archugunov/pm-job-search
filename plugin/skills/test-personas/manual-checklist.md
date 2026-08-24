@@ -13,11 +13,28 @@ time, keep / update / skip, Steps 1–8 in order. Confirm:
 - it does NOT re-read the CV (Step 0 does not apply on re-run)
 - it does NOT ask about companies of interest (that question lives in
   /job-search Phase 0 now)
-- `keep` on everything changes no file except the workspace CLAUDE.md
+- `keep` on everything changes no file under `userdata/` — verify with
+  `diff -rq tests/snapshots/maya-active/ userdata/ --exclude=test-runs
+  --exclude=examples`
+- the workspace CLAUDE.md is re-resolved **only if it was plugin-generated**,
+  i.e. it begins with the template's header comment. Against a hand-written one,
+  `/setup` leaves it alone and says nothing, and that is a pass, not a miss
+  (rule added 2026-08-23). Check which case your workspace is in before reading
+  this line as a failure.
 - freeform `## Tone of Voice` and `## What NOT to Frame As` sections
   survive untouched
 
 Found a real self-contradiction on 2026-08-04 — this check earns its keep.
+
+**Why 2 and 3 stay manual, and 1 and 4 need not.** Checks 1 and 4 act on
+`userdata/`, so the harness can set them up: Phase 1 rsyncs a snapshot
+there and the conversation loop does the rest. Checks 2 and 3 need a
+`job-sweep/` tree — a sibling of `userdata/` at the workspace root — and
+Phase 1 syncs exactly one snapshot into exactly one place. Every snapshot
+is a `userdata/` tree, so nothing here can create the precondition. That
+is a fixture-and-plumbing gap rather than an inherent one: a snapshot
+carrying two trees plus a Phase 1 that knows where each goes would make
+both automatable.
 
 ## 2. job-sweep → /setup handoff (~5 min)
 
@@ -41,8 +58,10 @@ exists for it: copy its `cv.md` into a scratch `userdata/`, run
 `/pm-job-search:setup` against it. Confirm:
 
 - the CV is auto-detected without asking the user to drop one
-- name, city, email and LinkedIn are confirmed in a SINGLE message, not
-  four separate questions
+- name, city and email are confirmed in a SINGLE message, not three
+  separate questions (LinkedIn was dropped from `/setup` on 2026-08-23 —
+  it is not asked here, and the timezone is derived from the city rather
+  than confirmed, so neither should appear in this message)
 - target titles and industries are each offered as a multi-select with
   an evidence line naming source material from the CV
 - nothing in the written `profile.md` is absent from the CV and

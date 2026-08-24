@@ -22,9 +22,18 @@ line when it lands, and add to it from every labelling pass.
   ("Too many CTAs in one paragraph, always lead with one"). Reproduced twice in
   `2026-08-23b`, at turn 12 (cadence confirmation bundled with the automation
   offer) and turn 15 (a file-these-two offer stacked under a which-do-you-want
-  ask — the first was dropped and never picked back up). Rule A in `tone.md`
-  covers it; nothing enforces it. It did not appear while the prompt wording was
-  locked, because the fixed strings enforced it by construction.
+  ask — the first was dropped and never picked back up), and again in the
+  2026-08-24 manual check 1 close. Rule A in `tone.md` covers it; nothing
+  enforces it. Three sightings across two skills and both wording regimes, so it
+  is not specific to the unlocked copy — it is wherever a skill has more than
+  one thing to say at the end.
+
+- **`/setup` re-run mode skips Step 4 (positioning).** Found by the 2026-08-24
+  manual check 1: the loop ran 1 → 2 → 3 → 5 → 6 → 7 → 8. `setup/SKILL.md` says
+  re-run should "iterate fields in the same order as the fresh walk (Steps 1-8)"
+  and separately that freeform body sections are never touched; positioning,
+  proof points and moat are documented sections rather than freeform, so the two
+  sentences disagree. Either offer it or say it is excluded and why.
 
 - **Fall back to Playwright when a fetch fails, rather than filing unscored.**
   Recorded on `2026-08-10` ("when /web-fetch internal tool fails, the skill
