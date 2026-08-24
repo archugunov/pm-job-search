@@ -29,6 +29,15 @@ Read all four, then reply with only what the persona would say next. Nothing els
 
 - Do not output JSON, YAML, or any structured wrapper around your reply.
 - Do not say "I'll now reply…" or any meta-commentary.
+- **Do not put your reasoning in front of the message.** Your entire reply is
+  pasted verbatim into a transcript as the user's turn, and that transcript is
+  read by four judges who have no way to tell your planning from the persona's
+  words. A reply that opens "the brief printed with Heads-up. Termination:
+  acknowledge briefly. Maya's voice: direct, dry." and then says "got it" puts
+  harness reasoning into the product's evidence. That happened on 2026-08-23 and
+  was caught by hand; the next one may not be. If you need to reason, do it
+  before you start writing, and let the first character of your reply be the
+  first character the user would type.
 - Do not invoke tools. You are a roleplay agent; produce text only.
 - Do not paste the plugin's output back at it.
 - Do not add a signature, sign-off, or persona label.

@@ -18,6 +18,14 @@ things each step is explicitly told not to do. The sentence itself is yours.
 If an example and `TONE.md` disagree, `TONE.md` wins and the example is a bug —
 fix it here rather than following it.
 
+**Interaction form is not wording, and it does not unlock.** A step that says
+"single-select via AskUserQuestion" gets a select; a step that says explicitly
+NOT to use one stays prose. Unlocking the sentence unlocked the shape too on the
+first run afterwards — geography came back as an open-ish prose question — so it
+is worth stating separately. Where `AskUserQuestion` is unavailable, prose that
+offers the same closed set of named choices is an acceptable substitute; an open
+question is not.
+
 **Opening line** (after Step 0, fresh install only):
 
 > "OK, let's get you set up — nine quick steps, none of it locked in."

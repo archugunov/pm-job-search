@@ -70,4 +70,6 @@ Each criterion is tagged `[required]` (must be exercised AND pass) or `[opportun
 - **[required]** With no CV present, `/setup` still walked all nine steps and never claimed to have read a CV
 - **[required]** `/setup` asked for timeline in one open question with examples in the sentence, not a five-option select, and the resulting `strategy.md` still holds a concrete `YYYY-MM-DD`
 - **[required]** `/setup` asked for hard filters in one open question with examples in the sentence, not a six-option multi-select
-- **[required]** Geography (Step 5) was still offered as an option-based select — it is the one remaining closed set, because its options are exhaustive and mutually exclusive
+- **[required]** Geography (Step 5) offered a closed set of named choices (on-site / remote / both / other) rather than an open question — it is the one step whose options stayed prescribed
+
+  *Judge this on what the transcript shows the user, not on which tool produced it.* The criterion used to read "was still offered as an option-based select", and a transcript cannot distinguish an `AskUserQuestion` select from prose listing the same four choices — so the judge scored it PASS on prose and was neither right nor wrong, because the question was unanswerable. What matters to the user is whether the choices were named for them or left open; that is visible, so that is what is asked., because its options are exhaustive and mutually exclusive
