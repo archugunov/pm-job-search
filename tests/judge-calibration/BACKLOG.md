@@ -40,31 +40,42 @@ line when it lands, and add to it from every labelling pass.
   `job-search/SKILL.md:267` still names the dashboard as the typical close, and
   both 2026-08-23 runs closed that way.
 
-## Open — not yet re-checked against a fresh run
+- **`/today` should arrive as a nudge on the first run, not as a separate
+  question.** From `2026-07-11` ("no previous context on /today. Coherence
+  violation. It should be a nudge in the first run, not a separate question").
+  Reproduced in `2026-08-23b`: coherence flagged turn 12 for asking whether the
+  daily brief should run automatically before the user had ever seen one, and
+  she had to guess the command at turn 18.
 
-- **"triage" survives in two places.** `TONE.md` bans it as an internal process
-  word and gives a replacement on its own vocabulary table, but
-  `evaluate-position/SKILL.md:242` still says "suggest `/pm-job-search:dashboard`
-  to triage the updated pipeline". From `2026-06-07/maya-active-loop` ("To triage
-  is a tricky term, use something simpler").
+## Open — visible in the spec, but no journey exercises the path
+
+Not "unverified" so much as unverifiable: there is no run that could show these,
+because nothing invokes the code. The missing coverage is the more useful
+finding, and fixing it is a journey change rather than a product one.
+
+- **"triage" survives at `evaluate-position/SKILL.md:242`** — "suggest
+  `/pm-job-search:dashboard` to triage the updated pipeline" — while `TONE.md`
+  bans the word as an internal process term and offers a replacement on its own
+  vocabulary table. From `2026-06-07/maya-active-loop`. Confirmed present by
+  grep; unconfirmable by transcript, because **no journey invokes
+  `/evaluate-position`**.
+
+- **Mis-levelled example roles in the CV-derived branch.** From the `2026-08-22`
+  blind pass — "Director of Product" offered as a Senior-PM example. Fixed for
+  the no-CV branch of `setup/SKILL.md`. The CV branch has had no coverage of any
+  kind since `cold-start-cv` was retired, which `test-personas/SKILL.md` already
+  records as a known gap.
+
+## Open — no single place to check
 
 - **Density and skimmability as a standing rule.** From
   `2026-06-07/maya-active-loop` ("very dense paragraph, split into several
   bullets or paragraphs with a clear message and split a call to action. Always
-  use formatting optimized to quick skimming"). Partly addressed for
-  `/job-search`'s run summary and `/today`'s pipeline state; not stated anywhere
-  as a rule that applies to every skill's output.
-
-- **`/today` should arrive as a nudge on the first run, not as a separate
-  question.** From `2026-07-11` ("no previous context on /today. Coherence
-  violation. It should be a nudge in the first run, not a separate question").
-  Still live: `2026-08-23b` coherence flagged turn 12 for asking about the daily
-  brief before the user had ever seen one, and the user had to guess the command
-  at turn 18.
-
-- **Mis-levelled example roles.** From the `2026-08-22` blind pass — "Director
-  of Product" was offered as a Senior-PM example. Fixed in `setup/SKILL.md` for
-  the no-CV branch; the CV-derived branch has not been re-checked.
+  use formatting optimized to quick skimming"). Addressed case by case — the
+  `/job-search` run summary, `/today`'s pipeline state — but never stated as a
+  rule applying to every skill's output, so each new surface re-earns it. Tone's
+  worked examples currently say the opposite as often as not ("a long turn that
+  had to be long" is explicitly not a violation).
 
 ## Rubric and harness, not product
 
