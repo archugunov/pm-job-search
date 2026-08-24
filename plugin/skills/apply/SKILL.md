@@ -126,7 +126,7 @@ Pure markdown, no frontmatter. Structure mirrors master CV exactly. The file is 
 
 Template:
 
-> Drafted your tailored CV for **<Company> — <Role>** and saved it to `<path>`.
+> Drafted and saved your tailored CV for **<Company> — <Role>**.
 >
 > What I leaned on:
 > - Positioning angle: <one phrase from profile.md>

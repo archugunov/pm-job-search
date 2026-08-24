@@ -17,6 +17,11 @@ The card lives at `${CLAUDE_PLUGIN_ROOT}/skills/help/help.md`. On every run, do 
 
 3. After the card, print exactly one closing line:
 
-   > Also saved to `userdata/help.md` — open that file anytime for the same reference.
+   > I've dropped a copy in `userdata/` — open it anytime for the same reference.
+
+   Name the folder, not the file. This one is borderline, since the whole point
+   of the line is that the user can go and read it — but `userdata/` is enough
+   to find one file, and the alternative is a filename in chat, which is the
+   habit the plugin is trying to lose.
 
 Then stop. No follow-up offers, no questions, no other file reads or writes.

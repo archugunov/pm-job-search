@@ -7,7 +7,16 @@ description: This skill should be used when the user asks for "start", "/setup",
 
 Onboard the user onto pm-job-search by filling in `userdata/profile.md` and scaffolding the rest of the userdata tree. Idempotent — safe to re-run.
 
-**Voice:** every prompt and message in this skill follows the plugin's tone-of-voice + low-effort-first guidelines in `${CLAUDE_PLUGIN_ROOT}/TONE.md`. The exact wording for each question below is locked-in — use it verbatim, not paraphrased.
+**Voice:** every prompt and message in this skill follows the plugin's tone-of-voice + low-effort-first guidelines in `${CLAUDE_PLUGIN_ROOT}/TONE.md`. `TONE.md` governs; the quoted lines below are examples of what a step should get at and roughly how it should sound, not strings to recite.
+
+The wording used to be locked — "use it verbatim, not paraphrased". That is why
+this file could teach a defect: a locked example outranks the rule it breaks, and
+every leak the corpus records at the confirm-a-write moment traces to one. What
+must not drift is the **order** of the steps, **what** each one asks, and the
+things each step is explicitly told not to do. The sentence itself is yours.
+
+If an example and `TONE.md` disagree, `TONE.md` wins and the example is a bug —
+fix it here rather than following it.
 
 **Opening line** (after Step 0, fresh install only):
 
@@ -41,15 +50,18 @@ Do not edit these template files. Always treat them as read-only inputs.
 
 ## The nine steps
 
-Ask one at a time. Use AskUserQuestion where a step has a clear option set
-(Steps 2, 3, 4, 5, 7, 8); otherwise plain conversational ask. Skipping is allowed on
-LinkedIn (Step 1), salary (Step 6), timeline (Step 7), hard filters (Step 8), and
+Ask one at a time. Use AskUserQuestion where a step has a clear, closed option
+set (Steps 2, 3, 4, 5); otherwise plain conversational ask. Steps 7 and 8 are
+deliberately NOT selects — see each step for why. Skipping is allowed on
+salary (Step 6), timeline (Step 7), hard filters (Step 8), and
 positioning (Step 4 option B) — see the "skipped placeholders" rule under File
 writes §1 for the exact YAML form to write, except timeline, whose skipped form
 (`target_offer_date: null` plus null cadence targets) is defined in File writes §2.
 
-Each step below shows the EXACT user-facing prompt in quotes. Use the wording
-verbatim — don't paraphrase. The voice is locked per `TONE.md`.
+Each step below shows an example prompt in quotes. Write your own in that
+register — one direct ask, no preamble, skip offered where the step is
+skippable. Hold the step order and the substance of the ask; the phrasing is
+yours.
 
 Where a CV was found at Step 0, Steps 1-4 arrive pre-filled per
 `${CLAUDE_PLUGIN_ROOT}/references/cv-extraction.md`. Where none was found, the
@@ -67,9 +79,10 @@ just types more. **There is one flow, not two.**
 
    > "Got your CV — I'll fill in what I can and you just correct me."
 
-   If none is found and the user declines the drop, say:
-
-   > "No CV — we'll do it the long way then. Same questions, you just type more."
+   If none is found and the user declines the drop, say nothing about it and go
+   straight into Step 1. There is no line to print here. A run without a CV is
+   the ordinary case; announcing it — "we'll do it the long way", "you just type
+   more" — costs a turn and tells the user they made the worse choice.
 
    **If `job-sweep/profile.md` exists**, read it first. It means the user already
    ran the standalone `job-sweep` plugin, and it holds `target_titles`,
@@ -100,20 +113,20 @@ just types more. **There is one flow, not two.**
    Say one line: `"Also carried over your job-sweep history — already-seen roles
    won't resurface as new."`
 
-1. **Facts** (`{{NAME}}`, `{{CITY}}`, `{{TIMEZONE}}`, `{{EMAIL}}`, `{{LINKEDIN_URL}}`) — one confirmation.
+1. **Facts** (`{{NAME}}`, `{{CITY}}`, `{{TIMEZONE}}`, `{{EMAIL}}`) — one confirmation.
 
-   Extract per `cv-extraction.md` § "Tier 1 — facts". Detect timezone from the
-   system, never from the CV. Present everything found as one line and ask once:
+   Extract per `cv-extraction.md` § "Tier 1 — facts". Present everything found as
+   one line and ask once:
 
-   > "From your CV: <Name> · <City> · <email> · <linkedin-url>. Timezone looks like `<IANA>`. All right?"
+   > "From your CV: <Name> · <City> · <email>. All right?"
 
    Omit any clause whose value is absent — never render an empty slot or a
    placeholder. A correction arrives as plain text ("email's the other one,
    x@y.com"); apply it and move on. Do not re-ask the whole line.
 
-   If the CV supplied none of the four facts, skip this confirmation line
-   entirely — don't render `"From your CV: . Timezone looks like …"` — and go
-   straight to the individual asks below plus the timezone confirmation.
+   If the CV supplied none of the three facts, skip this confirmation line
+   entirely — don't render `"From your CV: . All right?"` — and go straight to
+   the individual asks below.
 
    **Fields the CV did not supply are asked individually, here, before moving on:**
 
@@ -123,12 +136,22 @@ just types more. **There is one flow, not two.**
 
    > "What's your email?"
 
-   > "LinkedIn URL? I'll use it to pre-fill outreach drafts later. Or skip."
+   With no CV at all, this step is simply those three questions in that order.
 
-   With no CV at all, this step is simply those four questions in that order,
-   followed by the timezone confirmation:
+   **Timezone is derived, never asked.** Resolve `{{TIMEZONE}}` from the city the
+   user just gave, falling back to the system timezone when the city is
+   ambiguous. Do not print it, do not confirm it, do not offer an override.
+   "London, UK" settles the question; spending a turn asking the user to confirm
+   `Europe/London` hands them an IANA string to check and gets back the answer
+   they already gave. Nothing downstream breaks if it is wrong, and the user can
+   correct it in their profile.
 
-   > "I'm seeing your timezone as `<detected>` — that right? Override if not."
+   **LinkedIn is not asked at setup.** It was, and the ask could not answer the
+   question it invited — "why do you need this?" — because the thing it feeds
+   (outreach drafting) is several skills away and may never happen. An optional
+   field whose value the user cannot judge at the moment of asking is a field
+   that belongs later, at the point of use. Leave `linkedin_url:` empty; the
+   skill that drafts outreach asks for it when it actually needs it.
 
 2. **Target titles** (`{{TARGET_TITLES}}`) — multi-select.
 
@@ -147,9 +170,16 @@ just types more. **There is one flow, not two.**
 
    With no CV, ask plainly instead:
 
-   > "What roles are you targeting? Typical senior-PM examples: Director of Product, Principal PM, Group PM, Staff PM. List as many as you'd take, comma-separated."
+   > "What roles are you targeting? Anything from Senior PM up to Head of Product — list as many as you'd take."
 
-   Either way, substitute as a YAML inline list: `[Director of Product, Principal PM, Group PM]`.
+   **The examples must not out-rank the user.** The old wording offered "Director
+   of Product, Principal PM, Group PM, Staff PM" to everyone, which reads as a
+   suggestion that those are the roles to want. Half of them are a level or two
+   above a Senior PM and one is not an individual-contributor seat at all, so the
+   list either flatters or discourages depending on who is reading it, and it
+   anchors the answer either way. With no CV there is nothing to level off, so
+   name a range rather than a ladder. Where a CV or a sweep profile IS available,
+   the derived options are already level-matched and no examples are needed.
 
    Never auto-accept this step, even when every option came from the CV. A wrong
    target title propagates into every `/job-search` sweep and every
@@ -167,15 +197,18 @@ just types more. **There is one flow, not two.**
 
    With no CV:
 
-   > "What industries are you looking at? E.g. healthcare, climate tech, education, enterprise SaaS. Comma-separated."
+   > "What industries are you looking at? Fintech, healthcare, climate, enterprise SaaS — whatever fits."
 
-   Substitute as a YAML inline list, same form as Step 2.
+   Substitute as a YAML inline list, same form as Step 2. Never append a
+   formatting instruction like "Comma-separated." to either of these asks: the
+   user will type a list however they type it and you will parse it either way,
+   so the clause spends words telling them something they do not need to know.
 
 4. **Positioning** (`{{POSITIONING}}` + `{{PROOF_POINTS}}` + `{{MOAT}}`) — two paths. **The default order matters**: present them in the order below. A readable CV found at Step 0 bypasses this question entirely. Writing positioning by hand is 5-10 minutes of real reflection — don't force it during onboarding when the user has a faster path.
 
    The CV has already been located at Step 0 per `${CLAUDE_PLUGIN_ROOT}/references/cv-extraction.md`. If a readable one was found, go straight to **Mode B (CV draft)**.
 
-   If no readable CV exists, ask via AskUserQuestion. Use this exact opener and two options:
+   If no readable CV exists, ask via AskUserQuestion. Two options, framed like this:
 
    > "Positioning next — who you are and what you're best at. Two ways to handle this:"
 
@@ -184,7 +217,23 @@ just types more. **There is one flow, not two.**
 
    ### Mode A (paste-now)
 
-   Ask the user to paste 1-3 sentences of self-positioning. Draft a 2-paragraph `## Positioning` from it; ask for 3-5 numbered wins to draft `## Proof Points`; ask for one sentence answering "what's the rare thing you bring?" to draft `## Moat`. Apply the **Drafting tone rules** below.
+   Ask the user to paste 1-3 sentences of self-positioning. Draft a one-paragraph
+   `## Positioning` from it and show it. That is the whole of Mode A: one ask,
+   one draft, done.
+
+   **Proof points and moat are NOT asked here.** Leave both sections empty, under
+   the same TODO comment a skipped Step 4 writes. `/today` nudges for them later,
+   once the user has seen real roles and has a reason to care what their proof
+   points are.
+
+   The old Mode A ran three asks back to back — paste your positioning, now give
+   me three to five numbered wins, now tell me the rare thing you bring. Each
+   produced a draft, each draft closed with the same edit-this disclaimer, and
+   all of it landed inside a flow the user entered to get configured. Deep
+   reflective work belongs in an on-demand career-coach conversation, which is
+   `TONE.md`'s own rule; onboarding's job is to get the user to their first
+   sweep. A proof point written in minute four of setup, before the user has
+   seen a single job description, is also a worse proof point.
 
    ### Mode B (CV draft)
 
@@ -244,6 +293,11 @@ just types more. **There is one flow, not two.**
 
    When showing the draft to the user, append: *"Edit anything that doesn't sound like you — drafts are starting points, not finished copy."* Always let the user rewrite before save.
 
+   **Say it once per run, and only on the first draft you show.** Repeating the
+   same sentence verbatim under consecutive drafts turns a courtesy into
+   boilerplate — by the third time the user is skipping the line, which is the
+   opposite of what it is for.
+
 5. **Geography** (`{{GEOGRAPHY_MODE}}` + `{{GEOGRAPHY_DETAIL}}`) — single-select via AskUserQuestion. Ask:
    > "Where are you looking?"
 
@@ -260,49 +314,50 @@ just types more. **There is one flow, not two.**
    anchoring a user's expectations wrongly is a worse failure than one text box.
    No validation — accept whatever currency and phrasing the user gives.
 
-7. **Timeline** — single-select via AskUserQuestion. Ask:
+7. **Timeline** — plain ask, examples inside the sentence. Ask:
 
-   > "When do you want the offer signed? A rough window is fine — it sets how hard the weekly targets push."
+   > "When do you want to have signed? Roughly is fine — a couple of months, six months, or an actual date if you have one."
 
-   Five options, in this order:
+   Do NOT render this as a five-option select. The answer space here is a single
+   continuous axis, and a user who knows their timeline should be able to say it
+   in three words rather than map it onto someone else's buckets. Examples
+   belong in the sentence; a list turns them into the only permitted answers.
 
-   | Option label | Stored `target_offer_date` |
+   Parse whatever comes back into a concrete date:
+
+   | What the user says | Stored `target_offer_date` |
    |---|---|
-   | `Under 2 months` | today + 6 weeks |
-   | `2-4 months` | today + 12 weeks |
-   | `4+ months` | today + 24 weeks |
-   | `I have an exact date` | parse the user's answer as `YYYY-MM-DD` |
-   | `Not sure yet` | `null` |
+   | anything under ~2 months | today + 6 weeks |
+   | ~2 to 4 months | today + 12 weeks |
+   | ~4 months or more | today + 24 weeks |
+   | an actual date, in any format | that date, as `YYYY-MM-DD` |
+   | "not sure", "no idea", or a skip | `null` |
 
-   Each of the first three lands unambiguously inside one cadence bucket in the
-   derivation table below, so nothing is lost by not asking for an exact date.
+   The three windows land unambiguously inside one cadence bucket each in the
+   derivation table below, so a rough answer loses nothing. Do not ask a
+   follow-up to sharpen a rough answer into an exact one.
 
-   Picking "I have an exact date" prompts once:
-
-   > "What date? YYYY-MM-DD, or just say it however."
-
-   Always store a concrete `YYYY-MM-DD` in `strategy.md` — never a bucket label.
-   `/today`'s countdown reads that field directly.
+   Always store a concrete `YYYY-MM-DD` — never a bucket label. `/today`'s
+   countdown reads that field directly.
 
    Skipping is allowed: set `target_offer_date: null`, skip the cadence
    derivation below, and `/today` degrades gracefully (no countdown, no progress
    section).
 
-8. **Hard filters** (`{{HARD_FILTERS}}`) — multi-select via AskUserQuestion, skippable. Ask:
+8. **Hard filters** (`{{HARD_FILTERS}}`) — plain ask, examples inside the sentence, skippable. Ask:
 
-   > "Last one. Any red flags — roles you'd skip on sight, whatever else is right about them?"
+   > "Last one. Any red flags — roles you'd skip on sight, whatever else is right about them? Relocation, five-day office, contract work, that kind of thing. Or skip."
 
-   Six fixed options, plus the automatic "Other" escape:
+   Do NOT render this as a six-option multi-select. A checklist of generic red
+   flags invents nothing, but it does frame the answer: the user scans the six,
+   ticks the ones that ring true, and stops thinking. The real red flags are
+   usually the ones nobody would have put on a list — "no sales-led enterprise
+   B2B without a PLG angle", "nothing over eight direct reports" — and those
+   arrive when the question is open. Three examples in the sentence are enough to
+   show the shape of an answer.
 
-   - `no companies under 50 people`
-   - `no five-day in-office`
-   - `no relocation`
-   - `no contract or interim roles`
-   - `no agency or consultancy`
-   - `no roles without a product team already in place`
-
-   These are generic red flags, not inferences about this user, so offering them
-   invents nothing. "Other" takes free text and appends to the list.
+   Take whatever the user gives, verbatim, as a list. Do not normalise their
+   wording into the old canned phrasings.
 
    Write the selections as a YAML inline list of quoted strings:
    `["no companies under 50 people", "no five-day in-office"]`. If skipped or
@@ -353,7 +408,7 @@ For each field:
 2. Read the answer as `keep`, `update`, or `skip` (skip means "leave as-is for now,
    ask again next /setup").
 3. If `update`: prompt for the new value using the same conversational pattern —
-   and the same locked wording — as that step's fresh-install ask.
+   and in the same register — as that step's fresh-install ask.
 
 Never overwrite a non-empty field with an empty answer in re-run mode. If the user updates a field but provides empty input, ask once more; if still empty, treat as `skip` and leave the current value.
 
@@ -368,7 +423,7 @@ After all questions are answered, do these writes in order:
 Read the profile template, substitute every `{{PLACEHOLDER}}`, write to `userdata/profile.md`. Preserve all HTML comments and free-form prompt blocks (the `<!-- … -->` sections after each `##` header) verbatim. Substitute placeholders only.
 
 For skipped placeholders: write an empty YAML value, never the literal `{{NAME}}` string. Specifically:
-- `{{LINKEDIN_URL}}` skipped → `linkedin_url:` (empty value parses as null).
+- `{{LINKEDIN_URL}}` is never asked at setup → always `linkedin_url:` (empty value parses as null). The field stays in the template; the skill that needs it fills it.
 - `{{SALARY_BAND}}` skipped → `salary_band: ""` (explicit empty string — keeps the quoted-string shape the template intends).
 - `{{HARD_FILTERS}}` skipped → `hard_filters: []`.
 - `{{TARGET_TITLES}}` cannot be skipped (required).
@@ -430,27 +485,40 @@ Read `${CLAUDE_PLUGIN_ROOT}/templates/CLAUDE.template.md`. Resolve the single `{
 
 Skip a section if its content (after comment-stripping and trimming) is empty — better to omit `### Moat` entirely than render an empty header.
 
-Write the result to `CLAUDE.md` at the workspace root (one level above `userdata/`). Overwrite any existing `CLAUDE.md` at the root only if it begins with the same `<!--` template-header comment as the template (signature of a previously generated file). If it doesn't, ask the user before overwriting: `CLAUDE.md exists at workspace root and was not generated by pm-job-search. Overwrite (y/N)?`
+Write the result to `CLAUDE.md` at the workspace root (one level above `userdata/`). Overwrite any existing `CLAUDE.md` at the root only if it begins with the same `<!--` template-header comment as the template (signature of a previously generated file).
+
+If it doesn't, **do not ask** — leave the file alone, write nothing, and say
+nothing. The old behaviour asked `CLAUDE.md exists at workspace root and was not
+generated by pm-job-search. Overwrite (y/N)?`, which is three pieces of build
+detail (a filename, a workspace layout, a provenance check) and a shell prompt,
+handed to a user who has no way to weigh the answer. Not writing it is the safe
+branch and costs the user nothing they can perceive: their profile still exists,
+and every skill reads it from disk regardless. Take the safe branch silently.
 
 ## Closing offers
 
-First, print a brief summary of what was written — one line per file. If Step 7 set a target date, include the derived cadence summary so the user can spot-check the numbers. Example with target date set:
+First, confirm what was captured — in plain language, naming no files. The user
+needs to know their answers were saved and what the plan now says; they do not
+need the storage layout. If Step 7 produced a target date, include the derived
+cadence so they can spot-check it. Example with target date set:
 
-> "You're set up. Wrote:
-> - `userdata/profile.md` — identity, target role, salary, hard filters
-> - `userdata/strategy.md` — headline goal + target offer date `<YYYY-MM-DD>` (from your "<bucket label>" answer) + derived weekly targets (8 apps/wk, 8 outreach/wk, 4 active interview threads floor). Edit these in `userdata/strategy.md` if they feel off — or ask `pm-job-search:career-coach` to help you set anti-goals and checkpoints.
-> - `userdata/journal.md` — empty (append daily notes here)
-> - `CLAUDE.md` — workspace root, loads your profile into every Claude Code session"
+> "You're set up. I've got your profile, and a plan: land the offer by `<YYYY-MM-DD>`, which works out at 8 applications and 8 outreach messages a week, with 4 live interview threads at any time. Say the word if those numbers look wrong."
 
-When the user gave an exact date, drop the `(from your "…" answer)` clause.
+When Step 7 was skipped, drop the date and cadence clauses entirely: *"You're
+set up. No target date yet, so there are no weekly numbers — tell me when you
+want to have signed and I'll work them out."*
 
-If Step 7 was skipped, omit the cadence summary line — just say `userdata/strategy.md — headline goal drafted; targets unset (skipped target date)`.
+Confirming the write is required (a silent write to a user's own file is
+indistinguishable from data loss), but the confirmation is about *what changed*,
+not *where it lives*. "I've got your profile" carries the whole message;
+`userdata/profile.md — identity, target role, salary, hard filters` carries a
+directory listing.
 
-Then offer ONE follow-up (only if Step 4 produced a draft via Mode A or Mode B):
-
-> "Want to sharpen your positioning before we wrap? I can pull in the `pm-job-search:career-coach` agent — quick 5-min back-and-forth, it'll suggest a tighter version. Or skip and edit `profile.md` whenever."
-
-If yes, invoke the `career-coach` agent. If no or Step 4 was skipped, continue to the automation offer below.
+**Do not offer the career-coach positioning interview here.** Setup's last word
+belongs to the next step in the search, and that step is the first sweep — a
+user who has just answered nine questions wants roles, not a fifth conversation
+about themselves. The offer moves to `/today`, which surfaces it once the
+profile has been used in anger and the user can tell whether it is landing.
 
 **Automation offer (split per TONE.md Rule A — one ask per message):**
 
@@ -473,9 +541,12 @@ Step 3 (only if Yes) — write the schedule via `/schedule` automatically and re
 
 After all setup files are written (and after the automation step completes or is skipped), read `${CLAUDE_PLUGIN_ROOT}/references/recommended-flow.md` and compose a single one-line context-aware next-step nudge based on the user's current state. For a fresh setup with no companies yet, the nudge should be:
 
-> "Setup done. Run `/pm-job-search:job-search` to seed your applications list — or `/pm-job-search:today` right now if you'd rather see a daily brief first."
+> "Setup done. Run `/pm-job-search:job-search` and I'll go find roles that match."
 
-Do not list all three steps as numbered bullets; the recommended-flow reference handles ordering.
+Do not list all three steps as numbered bullets; the recommended-flow reference
+handles ordering. Do not offer `/today` as an alternative on a fresh install
+either — the pipeline is empty, so a brief has nothing to report, and a choice
+between a useful action and an empty one is not a choice worth presenting.
 
 ## What /setup never does
 

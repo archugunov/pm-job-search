@@ -176,7 +176,7 @@ Show 2-4 example invocations the user can paste, drawn from the integrations tha
 Example output when Granola + Calendar wired, Gmail not:
 
 ```
-Wired up. Saved to userdata/integrations.md.
+Wired up, and I've saved how to call them.
 
 You can now say:
 - "pull today's Granola meeting for Plaid into /pm-job-search:interview-analysis --stage cpo-round"

@@ -59,7 +59,14 @@ When the server starts and the URL is known, print this to chat:
 
 Where `<port>` is the actual port the server bound to (e.g. 7890). Print that line once.
 
-Then add one context-aware next-step nudge per `${CLAUDE_PLUGIN_ROOT}/references/recommended-flow.md`, derived from what is actually in `userdata/companies/` — for example, unscored roles are worth `/evaluate-position`, a `to_apply` role with no `cv-<date>.md` is worth `/apply`. One line, naming the real companies. Skip it only if nothing in the pipeline suggests a next step.
+Then add one context-aware next-step nudge per `${CLAUDE_PLUGIN_ROOT}/references/recommended-flow.md`, derived from what is actually in `userdata/companies/` — for example, unscored roles are worth `/evaluate-position`, a role you've decided to chase with no tailored CV yet is worth `/apply`. One line, naming the real companies. Skip it only if nothing in the pipeline suggests a next step.
+
+Two constraints on that line. Name no files — "you'll need your CV first" says
+everything "once you've got a master CV in `userdata/cv.md`" says. And do not
+repeat a blocker the conversation has already raised: if an earlier turn has
+already told the user their CV is missing, the nudge picks the next thing
+instead. On 2026-08-22 the same CV prompt landed in three consecutive turns,
+which reads as nagging rather than helping.
 
 If the environment cannot hold a blocking foreground process, say so plainly in one line, give the user the command to run themselves, and still add the nudge — the launch failing is not a reason to end without one.
 
@@ -67,9 +74,22 @@ If the environment cannot hold a blocking foreground process, say so plainly in 
 
 The first time per Claude Code session that the user posts a status change in chat (e.g. "mark Plaid to apply", "I rejected the Klarna offer"), append a one-line nudge after confirming the change:
 
-> Tip: you can also click the company row in the dashboard and add this note directly — same data underneath.
+> You can do this in the dashboard too, if you'd rather click than type.
 
 "Once per session" means once per Claude Code conversation. Track via a transient in-memory flag set after the first nudge; do not persist to disk. Do not depend on whether the dashboard is currently running.
+
+**Never justify the nudge by where the data lives.** The earlier wording ended
+"— same data underneath", which answers a question nobody asked and tells the
+user the two surfaces share storage, a fact that only matters to whoever built
+it. The nudge earns its place by offering a faster way to do the thing they just
+did; anything past that is plumbing. For the same reason, match the verb to what
+actually happened — a status change is not "adding a note", and the 2026-08-22
+run offered to add a note the user had never written.
+
+**Confirm the change in the user's own words.** `Zilch — Director of Product is
+now to_apply` echoes the stored value back at them; `Marked Zilch — Director of
+Product as one to apply for` says the same thing in the language they used to
+ask for it.
 
 (Note: this nudge fires from whatever skill or context handles the status change — typically `/today` or a free-text exchange — because this file is dashboard promotion context, not a separate skill.)
 

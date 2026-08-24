@@ -66,8 +66,20 @@ this file get copied verbatim into skills, so a bad one ships everywhere.
 
 ### Confirming a write
 
-- One line: `"Saved as <path>."` or `"Updated <field> in profile.md."`
+- One line naming **what changed**, never where it lives: `"Saved your profile."`, `"Updated your target date to 2026-09-30."`, `"Marked Lendable as one to apply for."`
 - No checkmark emoji, no flowery success language ("Great! Your profile is all set! 🎉").
+
+This section used to read *One line: `"Saved as <path>."` or `"Updated <field>
+in profile.md."`* — a template that instructed the model to do the exact thing
+the "never shown to the user" list above forbids. Every run in the corpus leaks
+file names at the confirm-a-write moment, and this is why: given an abstract
+prohibition and a concrete example that breaks it, the example wins. If you are
+tempted to add a `<path>` or a `<field>` placeholder back into an example
+anywhere in this file, that is the bug reappearing.
+
+The confirmation still has to happen — a silent write to a user's own file is
+indistinguishable from data loss. What it must not do is answer a question the
+user did not ask.
 
 ### Closing offers
 

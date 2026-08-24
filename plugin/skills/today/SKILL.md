@@ -185,11 +185,17 @@ Granola data is consumed by the INPUT phase only — see `## Input phase` Step 2
 
 Three sections, in this order, ~half a screen total. Never longer. Skip a whole section (do not pad with "N/A") when the underlying data is unavailable. The brief intentionally does NOT restate the strategy headline goal or a weekly-progress meter — both were redundant with the pipeline-state table and the action triggers below, which already pull from strategy and journal data.
 
-Section order: **Top 3 actions → Heads-up → Pipeline state.**
+Section order: **Today → Heads-up → Pipeline state.**
 
-### 1. `## Top 3 actions today`
+### 1. `## Today`
 
 At most three bullets. Each bullet is concrete and anchored to a company name or a strategy element. Surface bullets by running the trigger rules below, in this priority order, and stopping at three:
+
+**The heading is `## Today`, not `## Top 3 actions today`.** A heading that
+promises three items and delivers one reads as a bug in the brief, and on a
+sparse pipeline one is the honest number. Do not pad to three to satisfy the
+heading, and do not number the bullets — the priority order below already put
+them in order.
 
 1. **Imminent calendar event (when calendar wired)** — any matched event within the next 48 hours → `<Day HH:MM> — <Company> <event-type>: prep with /interview-prep <Company>` (cap at two; most-soonest first).
 2. **Checkpoint due in ≤14 days** → `Review checkpoint due <date>: <condition> → <action>` (one bullet per upcoming checkpoint; cap at one if multiple).
@@ -235,9 +241,27 @@ Non-obvious risks or opportunities — technical, tactical, or strategic — der
     - Condition 1: `9 weeks since /setup, 1 active interview thread, 0 offers. This isn't a cadence problem — pm-job-search:career-coach can help work out whether the strategy itself needs restarting, not tweaking.`
     - Condition 2: `3 rejections at the <stage> stage. Same stage, different companies — pm-job-search:career-coach can help work out what specifically is happening there.`
     - Condition 3: `Cadence under 50% for 4 weeks running. The targets or the search shape probably need a structural change, not another push — pm-job-search:career-coach can help diagnose.`
+- **Profile gaps.** Trigger: `## Proof Points` or `## Moat` in `userdata/profile.md` is empty AND at least one role is filed AND `/setup` did not run during this session. `/setup` deliberately stops at the positioning paragraph, so these sections start empty on every install; this is where they get picked up, once the user has seen real roles and can write a proof point against a real job description. Fire at most one per run, and at most once every 7 days — track via the same marker-file convention as the weekly reflection. When triggered: `**Your profile** — no proof points saved yet, so tailored CVs have nothing to draw on → tell me two wins and I'll write them up, or ask pm-job-search:career-coach to sharpen the whole positioning with you.`
+
 - **Late-stage interview prompts.** Trigger: any company with `status: interviewing` AND `last_inbound` within the last 7 days. When triggered, surface a context-aware prompt to review the interview thread and prepare for the next stage. Companies in `interviewing` whose `last_inbound` is older than 7 days do NOT trigger this — they belong to the "stale items" treatment above.
 
 Two clauses max per bullet (per TONE.md "Briefs, heads-up, and bullet content"). Lead with the entity, bold it.
+
+**Every heads-up ends in something the user can do.** An observation with no
+move attached is a worry, not a heads-up — the user reads it, agrees, and has
+nowhere to put it. Shape: `**<Entity>** — <what's true> → <what to do>`. The
+2026-08-22 brief surfaced "no review points set between now and the target" and
+stopped there, which tells a user something is wrong and leaves them to work out
+the remedy themselves.
+
+The action can be a skill, a decision, or a one-line instruction, but it has to
+be specific enough to act on without a follow-up question. If you cannot name a
+move, the item is not ready to surface — drop it.
+
+**Do not scold the user about a gap the plugin just created.** A strategy
+written minutes ago in this same session has no checkpoints because nothing has
+asked for them yet; flagging that as a risk blames the user for the product's
+own sequencing. Suppress any heads-up whose subject was written during this run.
 
 **If nothing flags:** render the literal line `Nothing flagged today.` Do not pad with low-value items.
 
@@ -254,27 +278,44 @@ fact about where the user stands, and a missing section reads as a rendering bug
 Skip the decided-history line too. Everything below applies once at least one role
 is filed.
 
-A markdown table sorted by status group then tier then most recent activity within each group:
+**Counts and progress, not a roster.** This section answers "where does the
+search stand", in about four lines. It does NOT list every role — the dashboard
+does that, and it does it better, with sorting and filtering and links. A brief
+that reprints eleven rows of a table the user can already open buries its own
+first two sections and makes the daily read a scrolling job.
 
-| Status | Company | Tier | Position | Last activity | Next event |
-|---|---|---|---|---|---|
+Render two lines, then the decided-history line:
 
-The "Next event" column only renders when Calendar is wired AND at least one row has a matched future event. If absent or empty, drop the column entirely (revert to the 5-column shape).
+> Active: `<N>` — `<n>` offer, `<n>` interviewing, `<n>` applied, `<n>` to apply, `<n>` new.
+>
+> This week: `<n>`/`<target>` applications, `<n>`/`<target>` outreach.
 
-Group order: `offer` → `interviewing` → `applied` → `to_apply` → `new`. (`offer` ranks above `interviewing` because an offer in hand is the highest-signal Active state — a decision is imminent, surface it first.) Note: this is the `/today` brief's reading order — high-signal active states first. The dashboard accordion uses a funnel order (`new` → `to_apply` → … → `not_interested`) because that view is for browsing every status, not surfacing what's hottest. Within each group, P0 first, then P1, then P2. Within each tier, most recent `last_inbound` first; if no `last_inbound`, fall back to `date_applied`, then `date_added`.
+Rules:
 
-"Last activity" is the most recent date among `last_inbound`, `date_applied`, `date_added`, rendered as `Nd ago` (e.g. `2d ago`, `today`). For "today", use `today` not `0d ago`.
+- Drop any zero-count clause from the Active line. `Active: 11 — 1 to apply, 10 new.` is the whole line on a fresh pipeline.
+- Drop the "This week" line entirely when `strategy.md` has no weekly targets set.
+- Name companies ONLY where a status is a single company and that name is the point — `1 offer (Lendable)`. Never name more than two in this section; if there are three or more in a group, the count stands alone.
+- No per-role rows, no tier labels, no scores, no URLs, no "last activity" column. Anything a user would want to click belongs in the dashboard, and any role that genuinely needs attention today should have surfaced in `## Today` or `## Heads-up` already.
 
-"Next event" is the nearest matched future Calendar event for that company within 14 days, rendered as `<Day D Mon HH:MM>` (e.g. `Wed 21 May 14:00`). If multiple events match, show the earliest. If none, leave the cell blank.
+Then one summary line for decided history:
 
-Below the table, one summary line for decided history (NOT a table — keep terse):
 > N decided this search; M rejected, K not interested.
 
-Where `N = M + K`, `rejected` = meta.md with `status: rejected`, and `not interested` = `status: not_interested`. Drop zero-count clauses: if K=0, render `N decided this search; M rejected.`; if M=0, render `N decided this search; K not interested.`; if both zero, skip the line entirely.
+Where `N = M + K`, `rejected` = roles with `status: rejected`, and `not interested` = `status: not_interested`. Drop zero-count clauses: if K=0, render `N decided this search; M rejected.`; if M=0, render `N decided this search; K not interested.`; if both zero, skip the line entirely.
+
+Close the section with a pointer, only when the pipeline holds more than three roles:
+
+> `Full list in the dashboard — /pm-job-search:dashboard.`
 
 ## Save behaviour
 
 Default: write the full brief to `userdata/outputs/daily-brief-<YYYY-MM-DD>.md` (today's date in the user's timezone — assume system local). Overwrite if the file already exists for today (no merge — the brief is a single-shot snapshot).
+
+**Do not name either file in chat.** The paths above are where you write, not
+what you say. "Saved today's brief" is the whole message the user needs; the
+2026-08-23 run closed with the full path plus a second filename, which is the
+one thing that stopped an otherwise clean transcript from passing lint. If the
+save fails, that IS worth saying — name what didn't happen, still not the path.
 
 Also regenerate `userdata/outputs/applications.md` (see next section).
 
@@ -406,7 +447,7 @@ Each meta.md represents one `(company, position)` pair. Counts (active threads, 
 
 ## Smoke test against the Maya example
 
-When debugging this skill, run it against `userdata/examples/maya/` as a synthetic install (treat that subdirectory as if it were the userdata/ root). Maya's snapshot has NO `userdata/integrations.md`. The brief is the 3-section shape (Top 3 actions → Heads-up → Pipeline state) — there are no "Where you are" or "This week's progress" sections any more.
+When debugging this skill, run it against `userdata/examples/maya/` as a synthetic install (treat that subdirectory as if it were the userdata/ root). Maya's snapshot has NO `userdata/integrations.md`. The brief is the 3-section shape (Today → Heads-up → Pipeline state) — there are no "Where you are" or "This week's progress" sections any more.
 
 ### Input phase against Maya
 
@@ -422,9 +463,9 @@ To exercise the integration-fold-in code paths AND the targeted-confirms flow, c
 
 With the catch-all skipped, the output phase against Maya's expanded install (8 status slots, Plaid multi-role, Lendable in `offer` status) should produce the 3-section brief:
 
-- **Section 1 "Top 3 actions"**: (4) Plaid prep — `last_inbound: 2026-05-13` is 5d ago, within 7d → fires. (5) iwoca chase/close — `date_applied: 2026-04-22` is 26d ago, >14d → fires. (6) Applications gap — 1/3 = 67% gap, fires. If today is Monday, the Monday warm-outreach batch nudge may also fire (count is at 3/5 — depends on weekend warm-outreach activity). No checkpoint trigger (next is 2026-06-15 = 28d out). No imminent-event or recruiter-reply bullets (no integrations).
+- **Section 1 "Today"**: (4) Plaid prep — `last_inbound: 2026-05-13` is 5d ago, within 7d → fires. (5) iwoca chase/close — `date_applied: 2026-04-22` is 26d ago, >14d → fires. (6) Applications gap — 1/3 = 67% gap, fires. If today is Monday, the Monday warm-outreach batch nudge may also fire (count is at 3/5 — depends on weekend warm-outreach activity). No checkpoint trigger (next is 2026-06-15 = 28d out). No imminent-event or recruiter-reply bullets (no integrations).
 - **Section 2 "Heads-up"**: stale-applied bullet fires for iwoca (26d). Shape-mismatch warning fires for Cleo (180 ppl, no equity signal — though strict reading of the trigger requires the company NOT to be in `target_industries`; Cleo's consumer-finance vertical is borderline against Maya's `fintech` / `consumer credit` targets — an LLM may interpret either way). Late-stage prompts fire for Plaid CC (active interview thread with recent inbound). Trigger A coach nudge may fire (applications cadence under 50% for 3 weeks running — depends on journal counts per week).
-- **Section 3 "Pipeline state"**: 7 active rows in this group order — Lendable (offer P0) → Plaid CC + Cleo (interviewing P0 then P1) → Marshmallow + iwoca (applied P0 then P1) → Plaid Growth Loops + Zopa (to_apply P1). Multi-role Plaid renders BOTH rows via the dual-glob; each linked to its role-slug subfolder. 5-column shape (no "Next event" column — Calendar not wired). Decided summary: `2 decided this search; 1 rejected, 1 not interested.` (Stripe rejected + Atom Bank not interested.)
+- **Section 3 "Pipeline state"**: counts only, no rows. `Active: 7 — 1 offer (Lendable), 2 interviewing, 2 applied, 2 to apply.` Multi-role Plaid contributes two to the counts (one interviewing, one to apply) but is not named, since neither group is a single company. Then the weekly line if targets are set, then `2 decided this search; 1 rejected, 1 not interested.` (Stripe rejected + Atom Bank not interested.) Then the dashboard pointer, since 7 > 3.
 
 If the catch-all DOES return content (e.g. the user types `[Plaid] CPO round confirmed Thu` during step 4), verify that:
 - journal.md gains a `## 2026-05-18` heading (if not already present today) with the bullet `- [Plaid] CPO round confirmed Thu (source: user)`.

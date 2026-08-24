@@ -105,7 +105,7 @@ last_practised:              # blank until /interview-prep marks it
 
 ### Step 5 — Save
 
-Write `userdata/stories/<slug>.md` with frontmatter + body (full STAR + angles). Confirm to the user: `Saved as userdata/stories/<slug>.md.`
+Write `userdata/stories/<slug>.md` with frontmatter + body (full STAR + angles). Confirm to the user by naming the story, not the file — `Saved your <title> story.` The path above is where you write; it is not what you say (see `${CLAUDE_PLUGIN_ROOT}/TONE.md` § Confirming a write).
 
 ## Mode 3: Edit-existing flow
 

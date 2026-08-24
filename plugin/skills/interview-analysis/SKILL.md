@@ -143,7 +143,9 @@ Use the user's `## Tone of Voice` from profile.md. Default if unset: direct, sho
 The debrief surfaces recommendations under "Meta updates" but never edits `meta.md` itself. The user runs the change (`/today` will surface the suggestion or the user edits directly). Reasoning: status transitions are decisions, not derivations — the user's call.
 
 If the interview signal is unambiguous (e.g. "we don't think this is a fit, thank you for your time"), make the recommendation explicit:
-> **Strongly recommend** updating `meta.md`: status: rejected, date_rejected: <date>, rejection_stage: <stage>, rejection_note: "<verbatim or summary from interviewer>".
+> **Strongly recommend** marking <Company> as rejected at the <stage> stage, with what they said as the note.
+
+(Record `status`, `date_rejected`, `rejection_stage` and `rejection_note` on the role when the user agrees — those are field names for you, not for the message.)
 
 For ambiguous signals, recommend a wait period: `Hold for 5 business days before flipping to not_interested; recruiter may circle back.`
 
@@ -151,14 +153,14 @@ For ambiguous signals, recommend a wait period: `Hold for 5 business days before
 
 After writing the debrief file, print to chat (compact):
 
-> Debrief filed: userdata/companies/<Co>/interview-debrief-<date>-<stage>.md
+> Debrief written up for <Company>, <stage> round.
 > - <N> stories landed, <M> didn't
 > - <K> recommended updates (see "Recommended updates" section)
 > - Next step (from interviewer): <one-line summary, or "unclear">
 
-If the debrief recommends a meta.md status change, repeat it in the chat output (don't bury it in the file):
+If the debrief recommends a status change, repeat it in the chat output (don't bury it in the file):
 
-> Recommended next: update meta.md status to <X>. /today will surface this but you make the call.
+> Recommended next: move <Company> to <plain-English state>. `/today` will keep surfacing it, but you make the call.
 
 ## What /interview-analysis never does
 

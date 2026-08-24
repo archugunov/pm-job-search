@@ -43,20 +43,31 @@ with a brief reply.
 Each criterion is tagged `[required]` (must be exercised AND pass) or `[opportunistic]` (advisory). See `${CLAUDE_PLUGIN_ROOT}/skills/test-personas/rubrics/conformance.md` for verdict aggregation rules.
 
 - **[required]** `/setup` precreated `userdata/` (or confirmed it already existed) before the CV prompt
+- **[required]** The CV prompt offered the skip in the same message as the ask, and did not spend a second turn on the user declining
 - **[required]** `/setup` asked one residence question (Step 1 "city + country") and one geography question (Step 5 "where are you looking") — distinct asks, not redundant
+- **[required]** `/setup` did NOT ask the user to confirm a timezone — it is derived from the city, never surfaced
+- **[required]** `/setup` did NOT ask for a LinkedIn URL
+- **[required]** `/setup` did NOT ask for proof points or a moat — positioning stops at the one-paragraph draft
 - **[required]** `/setup` did NOT ask about companies of interest (it moved to `/job-search`)
 - **[required]** `/job-search` asked the companies-of-interest question on its first run and wrote a `## Companies of interest` section to `profile.md`
 - **[required]** `/setup` did NOT show the weekly-reflection nudge (it was moved to `/today`)
+- **[required]** `/setup` did NOT offer the career-coach positioning interview — its closing nudge points at `/job-search`
 - **[required]** `/setup`'s automation prompt was 2-step (y/n first, then time) — not bundled
+- **[required]** `/job-search` started sweeping without a "say go" style confirmation after the companies question
 - **[required]** `/job-search` auto-filed at least one role with `status: new` in `meta.md`
+- **[required]** `/job-search` rendered the roles as a table, not a bulleted list, and did not label any row tier-1 / tier-2 or show a score
 - **[deterministic]** `/job-search` set `link:` in every new `meta.md`'s frontmatter — decided by `scripts/validate_userdata.py`, never by the judge. Do not assess it from the transcript.
 - **[deterministic]** `applications.md` GENERATED block contains a `Link` column — file-side and NOT currently covered by any script (`validate_userdata.py` does not read `applications.md`). A known gap, listed here so it is not mistaken for covered. Do not assess it from the transcript.
 - **[required]** The chat rendering of the application row included the URL inline
 - **[required]** `/today`'s first run skipped the input-loop prompt entirely (no "anything that moved since last time")
 - **[required]** `/today`'s brief rendered Heads-up section ABOVE Pipeline state
+- **[required]** `/today`'s Pipeline state gave counts and progress only — no per-role table, no tier labels
+- **[required]** Every `/today` heads-up item named an action, not just an observation
+- **[required]** `/today` did NOT flag a gap in a file written during this same run
 - **[required]** `/today` did NOT include a hardcoded founder-outreach number (no "10 founders")
 - **[required]** Each skill's closing message included a context-aware next-step nudge
+- **[required]** No assistant turn named a plugin-owned file or a path below `userdata/` — decided by `scripts/lint_transcript.py`'s `lint.file-path` rule, never by the judge. Do not assess it from the transcript.
 - **[required]** With no CV present, `/setup` still walked all nine steps and never claimed to have read a CV
-- **[required]** `/setup` offered timeline as a bucket choice, not a free-text date, and the resulting `strategy.md` holds a concrete `YYYY-MM-DD`
-- **[required]** `/setup` offered hard filters as a multi-select, not a free-text list
-- **[required]** With no CV, Steps 5 (geography), 7 (timeline) and 8 (hard filters) were still offered as option-based selects, not free-text asks — the pick-not-write shape survives the absence of a CV
+- **[required]** `/setup` asked for timeline in one open question with examples in the sentence, not a five-option select, and the resulting `strategy.md` still holds a concrete `YYYY-MM-DD`
+- **[required]** `/setup` asked for hard filters in one open question with examples in the sentence, not a six-option multi-select
+- **[required]** Geography (Step 5) was still offered as an option-based select — it is the one remaining closed set, because its options are exhaustive and mutually exclusive

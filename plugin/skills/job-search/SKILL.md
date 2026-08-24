@@ -80,13 +80,22 @@ dispatched:
    `_None yet — fill in as you discover them._`. Either way the heading now
    exists, so this never asks twice.
 
-   **Confirm the write in chat.** This is an edit to `profile.md`, so the user
-   must be told it happened — one short line naming the file and what went into
-   it (e.g. `Saved to profile.md — I'll seed the sweep with Plaid, Klarna,
-   Lendable, Mercury.`). Writing to `profile.md` silently is a violation of the
-   plugin-wide rule that a skill never edits profile or strategy without saying
-   so; the run summary at the end of the sweep is too late and too far away to
-   count as that confirmation.
+   **Confirm the write in chat, then go straight into the sweep in the same
+   message.** One short line saying what was saved and what happens next — e.g.
+   `Saved those to your profile. Searching now — this takes a few minutes.`
+   Writing to the profile silently is a violation of the plugin-wide rule that a
+   skill never edits profile or strategy without saying so; the run summary at
+   the end of the sweep is too late and too far away to count as that
+   confirmation. Name what changed, not the file it changed in.
+
+   **Never gate the sweep behind a confirmation.** Do not announce the plan and
+   wait for "go". The user ran `/job-search`; that is the go. A turn spent
+   describing which queries you are about to run and asking permission to run
+   them is the same anti-pattern as the "Ready?" gate `TONE.md` bans at the top
+   of `/setup`, and it reappeared here on 2026-08-22 as "Say go and I'll start
+   the sweep". There is nothing for the user to decide at that point, and the
+   plan itself — site-scoped queries, ATS boards, which titles get crossed with
+   which geographies — is the skill's own working, not information they need.
 
 2. **Heading present with entries** — pass them to Discovery as additional
    targets (e.g. `site:<company>.com/careers senior product manager`). Treat them
@@ -216,17 +225,44 @@ NEVER fail the whole skill because Playwright is unavailable. It's a nice-to-hav
 
 **Run summary (chat output):**
 
-Plain prose (TONE.md Rule B — no fenced code blocks, no key-value dumps). Template:
+**Optimise the whole summary for skimming.** A sweep can return a dozen roles,
+and the user's job at this moment is to pick, not to read. One line of framing,
+then the roles as a table, then at most two short paragraphs of everything else.
+The 2026-08-22 run printed eleven roles as two bulleted lists plus five prose
+paragraphs on near-misses, dedup calls and search attrition; all of it was true
+and almost none of it was needed to choose a role.
 
-> "Filed N new roles. <tier-1 count> tier-1 (<top names>), <tier-2 count> tier-2. All set to status `new`. <Stub count, if any> couldn't be scored automatically — listed below.
->
-> <If stubs exist, list them as bullets with their links.>
->
-> <If any soft-duplicates were skipped: "Skipped as likely repeats (<count>): <Company> — <Position> — <url>". These share a base title with a role you've already seen; say 'file <Company>' if it's genuinely a different role.>
->
-> Open the dashboard to sort through these — or tell me here which ones you want to go after, and which to drop."
+**Roles go in a table, not a list.** Columns, in this order:
 
-Each application row printed in chat (when the user asks to see roles, when stubs are listed, etc.) includes the JD URL inline. Format: `- <Company> — <Position> — <status> — <url>`. Long URLs are fine; do not shorten or wrap.
+| Company | Role | Why it fits | Link |
+|---|---|---|---|
+
+Sort best-first. "Why it fits" is at most six words of plain English — `both
+halves of your moat`, `pricing, wrong level`, `right role, Manchester`. One row
+per role, no wrapping, no second line per row.
+
+**Do not label rows tier-1 / tier-2, or surface any score.** The tiers are the
+scoring model's vocabulary, the user has never been shown the scale, and a bare
+"tier-1" or "15 out of 15" is a number they cannot interpret and did not ask
+for. Best-first ordering already carries the ranking, and the "Why it fits"
+column carries the reason — which is what a tier label was standing in for.
+Same rule for `status` and any other stored field: the table shows the user
+their roles, not the record the plugin keeps.
+
+Lead with one line: `Found N roles worth a look.` Then the table.
+
+After the table, in plain prose, only what changes a decision:
+
+- Roles that couldn't be scored automatically, with links.
+- Soft duplicates skipped — one line: `Skipped <Company> — <Position>, looks like a repeat of one I filed. Say "file <Company>" if it's a different role.`
+- Named companies the user asked about that produced nothing worth filing, one clause each — `Klarna's posting is gone; Mercury's is US-only.` The user seeded those names and is owed an answer on them.
+
+Do NOT report search mechanics: how many postings the first pass returned, how
+many had been pulled, why a second pass was needed, or which boards answered.
+That is the skill's own working. If attrition changed the outcome, the outcome
+is what to report.
+
+Each application row printed in chat outside the table (stubs, skipped repeats) includes the JD URL inline. Format: `- <Company> — <Position> — <url>`. Long URLs are fine; do not shorten or wrap.
 
 Close the chat output with a context-aware next-step nudge per `${CLAUDE_PLUGIN_ROOT}/references/recommended-flow.md`. For a fresh filing pass, the typical nudge is to open `/pm-job-search:dashboard`.
 

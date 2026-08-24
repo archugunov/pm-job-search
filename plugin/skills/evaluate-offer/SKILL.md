@@ -160,7 +160,7 @@ When two offers are in play, replace single-offer sections with side-by-side. Sa
 
 After writing the evaluation file, print to chat (compact):
 
-> Filed: userdata/companies/<Co>/[<role-slug>/]offer-evaluation-<date>.md
+> Written up your <Company> offer.
 >
 > Verdict: <TAKE / NEGOTIATE / PUSH BACK / DECLINE>
 > Headline reason: <one line>

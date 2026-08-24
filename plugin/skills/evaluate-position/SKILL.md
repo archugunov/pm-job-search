@@ -201,10 +201,14 @@ After writing `meta.md`, re-read it and assert against `${CLAUDE_PLUGIN_ROOT}/sc
 
 After files are written, print to chat (compact):
 
-> Filed: <Company> / <Position> — tier <P0/P1/P2>, score <N>, posting <🟢 looks live | 🟡 looks stale | 🔴 looks dead>.
-> meta.md → userdata/companies/<Company>/[<slug>/]meta.md
-> research-brief → userdata/companies/<Company>/[<slug>/]research-brief.md
-> Status: new. Move to to_apply / applied as you act.
+> Filed <Company> — <Position>. Posting <🟢 looks live | 🟡 looks stale | 🔴 looks dead>. I've written up what I found on them.
+> It's sitting with the rest of your new roles — tell me when you decide to go for it.
+
+Do not print the tier code, the numeric score, the two file paths or the raw
+status value. The tier model is the plugin's own ranking vocabulary and the user
+has never been shown the scale; the paths and the status value are storage. What
+the user needs from this message is that the role was captured, whether the
+posting is still alive, and what they do next.
 
 If a migration happened, add: `Migrated existing role into <existing-slug>/ subfolder.`
 
