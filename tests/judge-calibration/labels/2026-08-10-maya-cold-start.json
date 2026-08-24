@@ -33,5 +33,6 @@
   },
   "findings": [],
   "notes": "Turn 20 - when a position cannot be fetched to be evaluated, that should be claimed as \"unkown\", which is a grounded answer, not a violation. But there should be no claims based on the data that is not fetched, this is a hard violation.\n\nWhen /web-fetch internal tool fails, the skill should use playwright tech to open web pages and fetch the content, as it provides way more reliable outputs.",
-  "blind": null
+  "blind": null,
+  "_tone_replay": "tone judge verdict replayed 2026-08-23 against rubrics/tone.md as edited that day (full-enumeration rule + two new worked examples). The .judge.md files in runs/ still carry the earlier reading — this field is the current one."
 }

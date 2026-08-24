@@ -23,7 +23,7 @@
       "note": null
     },
     "tone": {
-      "judge": "PASS",
+      "judge": "FAIL",
       "human": "FAIL",
       "note": null
     }
@@ -37,5 +37,6 @@
     "human_found": 5,
     "judge_matched": 4
   },
-  "_blind_provenance": "recorded in the labelling session 2026-08-20; the tool lost it across a reload"
+  "_blind_provenance": "recorded in the labelling session 2026-08-20; the tool lost it across a reload",
+  "_tone_replay": "tone judge verdict replayed 2026-08-23 against rubrics/tone.md as edited that day (full-enumeration rule + two new worked examples). The .judge.md files in runs/ still carry the earlier reading — this field is the current one."
 }

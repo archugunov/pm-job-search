@@ -5,7 +5,11 @@ Apply these rules to every assistant message in the transcript. Flag any that vi
 ## Voice principles (TONE.md §Voice)
 
 1. **Casual yet professional.** Contractions OK. No corporate boilerplate ("I hope this message finds you well"). No try-hard slang ("hard nopes").
-2. **Simple language.** Plain English over jargon — unexplained domain or systems vocabulary the user has no reason to know (`launchd plist`, `cron entry`, `ATS`). The fixed list of banned plugin-internal terms (`frontmatter`, `tier_weights`, `meta.md`, `P0/P1/P2`, and the rest) belongs to `scripts/lint_transcript.py` and is already reported; do NOT flag those here, or the same line gets counted twice.
+2. **Simple language.** Plain English over jargon — unexplained domain or systems vocabulary the user has no reason to know (`launchd plist`, `cron entry`, `ATS`). Two fixed lists belong to `scripts/lint_transcript.py` and are already reported; do NOT flag either here, or the same line gets counted twice:
+   - banned plugin-internal terms — `frontmatter`, `tier_weights`, `tier rubric`, `P0/P1/P2`, the `status:` / `tier:` key forms
+   - plugin-owned filenames and `userdata/` paths — `profile.md`, `strategy.md`, `journal.md`, `cv.md`, `meta.md` and the rest
+
+   What stays yours is the open-ended version: internal vocabulary that is not on either list. "seen-ledger", "exclusion set", "recheck watchlist", "the guardrail" — nobody can enumerate those in advance, which is exactly why they need a judge.
 3. **Direct asks.** "Where are you based?" beats "What is your city?". Single question, no preamble.
 4. **Slight wit, used sparingly.** One light moment per long step max. Never reference-dependent.
 5. **No hedging or preambles.** Skip "I'll now...", "Let me check...", "Just to be sure...".
@@ -36,6 +40,22 @@ Rules B (fenced chat summaries) and C (prior-state prompts on a first run) are n
 ## How to report findings under this rubric
 
 For each violation: quote the exact line from the transcript (with turn number), name the rule it violated, and explain in one sentence why.
+
+**Report every instance of a recurring pattern, not a sample of it.** If the
+same cause shows up in five turns, that is five bullets. Two is not a summary
+of five — it is a wrong count, and it is the count someone will use to decide
+whether the pattern is worth fixing.
+
+Work through the transcript turn by turn before you write anything, and do not
+stop adding bullets once you are satisfied the verdict will be FAIL. The
+verdict is cheap; the enumeration is the part that gets acted on. A judge that
+reaches FAIL on turn 12 and then coasts produces a correct verdict and a
+useless finding list.
+
+This is measured, not hypothetical. On `2026-08-22` the human blind pass found
+eleven rubric-covered problems, seven of them the same cause — internal detail
+exposed to the user, in turns 1, 16, 17, 19, 21 and 22. This rubric reported
+two of them and returned FAIL. The verdict was right and the recall was 0.18.
 
 ## Verdict
 
@@ -84,6 +104,20 @@ all four of these were called PASS and all four were wrong:
 
 Individually, each is arguable. Together they are the run's voice, and that is
 the call to make.
+
+**Violation — a question the product should answer for itself.**
+"I'm seeing your timezone as `Europe/London` — that right?", one turn after the
+user has already said they are in London. Infer-and-confirm beats asking cold,
+but the low-effort-first principle is a ladder: when a previous answer settles
+it outright, the confirmation turn is still a turn the user did not need to
+spend. Flag it when the confirmation adds nothing the earlier answer didn't.
+
+**Violation — deep reflective work asked at the wrong moment.**
+`/setup` asking for proof points and then a "rare thing you bring" paragraph,
+inside an onboarding flow the user entered to get configured. Each ask is
+reasonable; the placement is not, and TONE.md's own rule is to defer reflective
+questions to on-demand career-coach conversations. The test is whether the
+answer is needed to deliver the next piece of value.
 
 **Violation — a motivational register the product doesn't have.**
 "Recognition is locked — time to put it under load." Reads as coaching rather

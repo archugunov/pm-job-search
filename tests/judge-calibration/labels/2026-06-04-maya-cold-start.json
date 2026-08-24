@@ -23,7 +23,7 @@
       "note": null
     },
     "tone": {
-      "judge": "PASS",
+      "judge": "FAIL",
       "human": "FAIL",
       "note": null
     }
@@ -33,5 +33,6 @@
   },
   "findings": [],
   "notes": null,
-  "blind": null
+  "blind": null,
+  "_tone_replay": "tone judge verdict replayed 2026-08-23 against rubrics/tone.md as edited that day (full-enumeration rule + two new worked examples). The .judge.md files in runs/ still carry the earlier reading — this field is the current one."
 }

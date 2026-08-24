@@ -4,6 +4,9 @@
 **Snapshot:** empty
 **Judge:** replay under the restructured rubrics (2026-08-12), one call per rubric.
 Replaces the pre-restructure reading; that is in git history.
+**Tone re-replayed 2026-08-23** against `rubrics/tone.md` as edited that day (the
+full-enumeration rule plus two new worked examples). Tone went PASS (1) → FAIL (2);
+the other four sections are the 2026-08-12 reading and are unchanged.
 
 ## Lint
 
@@ -80,11 +83,12 @@ No findings.
 
 ### Findings
 
-- **turn 2:** "OK, let's get you set up. Nine quick steps — none of it's locked in, you can rerun anytime. Ready?" — violates low-effort-first (defaults > prompts): the user already said "go ahead without it", so the extra "Ready?" gate burns a full round-trip on a confirmation the previous answer already gave.
+- **turn 2:** "OK, let's get you set up. Nine quick steps — none of it's locked in, you can rerun anytime. Ready?" — the user had already said "go ahead without it" one turn earlier, so this whole turn is a permission ask for permission already given, plus a "let's get you set up" preamble that Rule 5 rules out.
+- **turn 7:** "I'm seeing your timezone as `Europe/London` — that right? Override if not." — the user answered "London, UK." three turns earlier, so the confirmation adds nothing the earlier answer didn't already settle; low-effort-first says infer and move on rather than spend a turn.
 
 ### Verdict
 
-**PASS** — the voice is consistently plain, terse and direct across all twelve turns (single asks, auto-detected timezone confirmed rather than asked, skip offered on every optional field, no hedging or motivational register), and the one nitpick is a redundant confirmation prompt no real user would read as an off voice.
+**FAIL** — Two of the twelve assistant turns are spent on confirmations the conversation had already settled, which is one systematic cause rather than two nitpicks, and the timezone turn is the exact pattern the calibration pass flagged.
 
 ## Verdict
 
@@ -92,7 +96,7 @@ No findings.
     Groundedness:  PASS
     Coherence:     PASS
     Conformance:   FAIL (13)
-    Tone:          PASS
+    Tone:          FAIL (2)
 
     Gate: Lint AND Groundedness AND Conformance
 
