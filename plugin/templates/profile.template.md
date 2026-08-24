@@ -19,10 +19,10 @@ email: {{EMAIL}}
 linkedin_url: {{LINKEDIN_URL}}
 
 target_titles: {{TARGET_TITLES}}          # YAML list. /setup writes from your answers.
-                                          # Typical senior-PM examples: Director of Product, Principal PM, Group PM, Staff PM.
+                                          # Add or remove any time — every sweep reads this.
 
 target_industries: {{TARGET_INDUSTRIES}}  # YAML list. /setup writes from your answers.
-                                          # Examples: healthcare, climate tech, education, enterprise SaaS.
+                                          # Add or remove any time — every sweep reads this.
 
 geography:
   mode: {{GEOGRAPHY_MODE}}                # onsite | remote | both | other

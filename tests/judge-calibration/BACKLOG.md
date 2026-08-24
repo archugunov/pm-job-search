@@ -71,11 +71,15 @@ finding, and fixing it is a journey change rather than a product one.
   grep; unconfirmable by transcript, because **no journey invokes
   `/evaluate-position`**.
 
-- **Mis-levelled example roles in the CV-derived branch.** From the `2026-08-22`
-  blind pass — "Director of Product" offered as a Senior-PM example. Fixed for
-  the no-CV branch of `setup/SKILL.md`. The CV branch has had no coverage of any
-  kind since `cold-start-cv` was retired, which `test-personas/SKILL.md` already
-  records as a known gap.
+- ~~**Mis-levelled example roles in the CV-derived branch.**~~ Checked and
+  closed 2026-08-24 by manual check 4. The CV branch derives level-matched
+  options (Lead PM / Group PM / Principal PM / Head of Product for a CV showing
+  two Lead PM roles) with an evidence line naming real roles, so it never had
+  the defect. But the check found the original list still living in
+  `templates/profile.template.md:22`, written verbatim into every profile the
+  plugin has produced — the 2026-08-23 fix changed the question and not the
+  artefact. Both template comments now describe the field instead of naming
+  titles.
 
 ## Open — no single place to check
 
