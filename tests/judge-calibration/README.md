@@ -224,6 +224,22 @@ calibration pass took it from 2 FAILs to 7 FAILs out of 7 — agreement rose fro
 0.43 to 0.86, but with zero true negatives there was no way to tell a fixed
 rubric from a broken one. The controls still passed, which settled it.
 
+## Product observations go to BACKLOG.md, not into a run note
+
+A labelling pass turns up two kinds of thing: disagreements with the judge, and
+observations about the product that no rubric asks about. The first belongs in
+the label. The second used to go in the run's `notes` field, where `stats.py`
+does not read it, no test touches it, and nobody sees it again.
+
+That is not hypothetical. "Too many CTAs in one paragraph, always lead with one"
+sat in `2026-06-07/maya-active-loop`'s run note for eleven weeks and was still
+reproducing in `2026-08-23b`. A Playwright fetch-fallback request sat in
+`2026-08-10`'s for two weeks and reproduced the same way.
+
+So: write the observation in `BACKLOG.md`, with the run it came from. Keep the
+run note for things that explain *this run's labels* — why a verdict was hard,
+what the transcript was doing that the rubric did not anticipate.
+
 ## Acting on a disagreement
 
 - Ambiguous criterion → rewrite the criterion. That is a spec bug, not a judge bug.
