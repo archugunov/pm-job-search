@@ -30,7 +30,7 @@ without adopting the pipeline tracker.
 
 ---
 
-## [0.6.0] — 2026-08-24
+## [0.6.0] — 2026-08-25
 
 The voice guidelines were teaching the leaks they banned. `TONE.md` has always
 prohibited showing you a file the plugin writes, then sixty lines later handed
