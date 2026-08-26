@@ -223,44 +223,28 @@ NEVER fail the whole skill because Playwright is unavailable. It's a nice-to-hav
 
 ## Output to chat
 
-**Run summary (chat output):**
+**Run summary (chat output):** Rule D in `${CLAUDE_PLUGIN_ROOT}/TONE.md` sets the
+shape and the budget — one framing line, the payload, at most two short
+paragraphs. It also carries the bans this section used to spell out in full: no
+tier labels, no scores, no stored field values, and no search mechanics (how many
+postings the first pass returned, how many had been pulled, which boards
+answered). Read Rule D before editing this section. What follows is only what's
+specific to a discovery run.
 
-**Optimise the whole summary for skimming.** A sweep can return a dozen roles,
-and the user's job at this moment is to pick, not to read. One line of framing,
-then the roles as a table, then at most two short paragraphs of everything else.
-The 2026-08-22 run printed eleven roles as two bulleted lists plus five prose
-paragraphs on near-misses, dedup calls and search attrition; all of it was true
-and almost none of it was needed to choose a role.
-
-**Roles go in a table, not a list.** Columns, in this order:
+Lead with one line: `Found N roles worth a look.` Then the roles as a table,
+sorted best-first:
 
 | Company | Role | Why it fits | Link |
 |---|---|---|---|
 
-Sort best-first. "Why it fits" is at most six words of plain English — `both
-halves of your moat`, `pricing, wrong level`, `right role, Manchester`. One row
-per role, no wrapping, no second line per row.
-
-**Do not label rows tier-1 / tier-2, or surface any score.** The tiers are the
-scoring model's vocabulary, the user has never been shown the scale, and a bare
-"tier-1" or "15 out of 15" is a number they cannot interpret and did not ask
-for. Best-first ordering already carries the ranking, and the "Why it fits"
-column carries the reason — which is what a tier label was standing in for.
-Same rule for `status` and any other stored field: the table shows the user
-their roles, not the record the plugin keeps.
-
-Lead with one line: `Found N roles worth a look.` Then the table.
+"Why it fits" is at most six words of plain English — `both halves of your moat`,
+`pricing, wrong level`, `right role, Manchester`.
 
 After the table, in plain prose, only what changes a decision:
 
 - Roles that couldn't be scored automatically, with links.
 - Soft duplicates skipped — one line: `Skipped <Company> — <Position>, looks like a repeat of one I filed. Say "file <Company>" if it's a different role.`
 - Named companies the user asked about that produced nothing worth filing, one clause each — `Klarna's posting is gone; Mercury's is US-only.` The user seeded those names and is owed an answer on them.
-
-Do NOT report search mechanics: how many postings the first pass returned, how
-many had been pulled, why a second pass was needed, or which boards answered.
-That is the skill's own working. If attrition changed the outcome, the outcome
-is what to report.
 
 Each application row printed in chat outside the table (stubs, skipped repeats) includes the JD URL inline. Format: `- <Company> — <Position> — <url>`. Long URLs are fine; do not shorten or wrap.
 

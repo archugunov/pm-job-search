@@ -87,9 +87,9 @@ user did not ask.
 - Always offer "skip" as a valid path.
 - Order offers by leverage — the one that unlocks the most should come first.
 
-## Conversation discipline — three rules
+## Conversation discipline — four rules
 
-These three rules govern how questions, nudges, and summaries are structured. Every skill must follow them.
+These four rules govern how questions, nudges, and summaries are structured. Every skill must follow them.
 
 ### Rule A — One ask per message
 
@@ -121,6 +121,29 @@ Bad:
 ### Rule C — Don't ask about prior state on a skill's first run
 
 If a skill writes or reads state, and the state doesn't exist yet, skip prompts that assume it does ("anything that moved since last time", weekly-reflection nudge, etc.). Detect first-run by absence of the relevant file. For `/today`, the relevant file is `userdata/journal.md`. For the weekly-reflection nudge, also require at least one journal entry from the prior ISO week.
+
+### Rule D — Chat output is sized for skimming, not reading
+
+A skill's chat summary is read in a few seconds by someone deciding what to do
+next. The budget is one line of framing, then the payload, then at most two short
+paragraphs. Nothing else.
+
+- **The payload is a table whenever it's a set of comparable things** — roles,
+  companies, stories, options. Sorted best-first, one row each, no wrapping, no
+  second line per row. Carry the why in a reason column of six words or less
+  (`both halves of your moat`, `right role, wrong city`).
+- **After the payload, only what changes a decision.** How many results came
+  back, which sources answered, why a second pass was needed, what got filtered
+  out — that is the skill's own working. If attrition changed the outcome, report
+  the outcome.
+- **Never surface a score, tier code, or stored field.** Best-first ordering
+  carries the ranking and the reason column carries the why. A bare "tier-1" is a
+  number the user has never been shown a scale for.
+
+The budget is not a style preference. A 2026-08-22 run printed eleven roles as
+two bulleted lists plus five prose paragraphs on near-misses, dedup calls and
+search attrition. All of it was true, and almost none of it helped the user pick
+a role.
 
 ## Voice for drafted content (not just prompts)
 
@@ -206,6 +229,7 @@ Before committing a SKILL.md edit (or asking Claude to commit one), check agains
 - **Reference to a non-existent skill or file.** `/pm-job-search:<name>` resolves to a directory under `plugin/skills/` or `plugin/agents/`; `${CLAUDE_PLUGIN_ROOT}/<path>` resolves to a real file.
 - **Hardcoded numbers in instructions** (e.g. "DM 10 founders", "every 9am"). Numbers and cadences come from `userdata/strategy.md` or `userdata/profile.md`.
 - **Prior-state prompts on a skill's first run.** Rule C. Detect first run by absence of the relevant file (e.g. `userdata/journal.md` for `/today`).
+- **Chat summary over the skim budget.** Rule D. More than one framing line, a payload and two short paragraphs — or a set of comparable things printed as prose where a table belongs.
 - **Privacy filter hits.** Run the filter command from `memory/MEMORY.md` against the edited files. Zero hits required.
 
 ### Soft checks (worth flagging, not always blockers)

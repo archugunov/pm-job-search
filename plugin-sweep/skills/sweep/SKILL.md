@@ -11,8 +11,9 @@ already showed you.
 
 **Voice:** every prompt and message in this skill follows
 `${CLAUDE_PLUGIN_ROOT}/references/TONE.md` — plain prose not fenced blocks, one
-ask per message, no "since last time" prompts on a first run. The exact wording of
-each question below is locked-in; use it verbatim, not paraphrased.
+ask per message, no "since last time" prompts on a first run, and every chat
+summary inside Rule D's skim budget. The exact wording of each question below is
+locked-in; use it verbatim, not paraphrased.
 
 ## State
 
@@ -126,6 +127,24 @@ Do not make the user re-invoke the command.
 
 ## Running the sweep
 
+### 0. Say what you're sweeping for
+
+One line, before the first search, built from the profile — the titles, the
+industries, the place, and the boards this reaches:
+
+> "Sweeping for Head of Product, Lead PM and Senior PM in fintech or consumer credit, London or EMEA remote — across Ashby, Lever, Greenhouse and Workable postings."
+
+Substitute the real profile values. This exists so a stale profile is visible
+*before* twenty minutes of searching, not after: a user who changed target level
+last month reads that line and stops you.
+
+**Never wait for a "go".** Print the line and search in the same turn. The user
+ran the command; that is the go, and a turn spent asking permission to run
+searches they already asked for is the "Ready?" gate TONE.md bans.
+
+Skip this line entirely on a first run — the profile was confirmed thirty seconds
+ago and reading it back is noise (TONE.md Rule C).
+
 ### 1. Build the queries
 
 Read `${CLAUDE_PLUGIN_ROOT}/references/site-queries.md` and build 8-10 site-scoped
@@ -191,6 +210,12 @@ weighted rubric in this profile and you must not invent one.
 Judge geography from what the posting actually says. If it does not state a
 location, it is `possible` at best — never `strong`.
 
+Write down the reason as you bucket — six words of plain English, no more:
+`right level, right city`, `right role, Manchester`, `fintech, one level down`.
+It goes in the `Why` column below. A bucket label says how close the match is; the
+reason says what made it close, and only the second one is useful to a reader
+scanning ten rows.
+
 ### 6. Write the ledger
 
 Append one line per candidate **evaluated this run** — shown, suppressed, or
@@ -216,20 +241,24 @@ without losing their history.
 
 <N> new since your last sweep. <M> already-seen roles suppressed.
 
+Matched on job title and the location each posting states. Nothing here reads the
+body of a posting or weighs it against your CV — a strong match is a strong
+title-and-place match, not a verdict on the role.
+
 ## Strong
 
-| Company | Role | Where | Link |
-|---|---|---|---|
+| Company | Role | Where | Why | Link |
+|---|---|---|---|---|
 
 ## Possible
 
-| Company | Role | Where | Link |
-|---|---|---|---|
+| Company | Role | Where | Why | Link |
+|---|---|---|---|---|
 
 ## Edge
 
-| Company | Role | Where | Link |
-|---|---|---|---|
+| Company | Role | Where | Why | Link |
+|---|---|---|---|---|
 
 ## Possible repeats
 
@@ -237,7 +266,20 @@ Same base title as something you've seen, different qualifier — might be a rep
 
 | Company | Role | Link |
 |---|---|---|
+
+## What this didn't reach
+
+Two blind spots worth knowing about, so a thin week isn't read as an empty
+market: companies that post only on their own careers site, or through Workday,
+don't show up here at all — the only way to those is to name the company. And
+anything posted in the last day or two is usually too new to come back in a
+search.
 ```
+
+The fit-basis line and the "what this didn't reach" section are not optional and
+not conditional. Both go in every file, including a bumper week — the user who
+needs them most is the one who never thinks to ask why a company they'd expect to
+see is missing.
 
 First run — `job-sweep/seen-roles.jsonl` did not exist before this run started, so
 there is no "last sweep" to compare against and `<M>` is always 0. Use this line
@@ -251,14 +293,29 @@ Every later run, once the ledger already existed coming in, uses the two-count
 line instead.
 
 Drop any bucket that is empty rather than rendering an empty table. If every
-bucket is empty, write the heading and one line saying nothing new came back this
-week, and suggest widening geography or industries — do not pad the file.
+bucket is empty, do not pad the file: write the heading, one line saying nothing
+new came back this week, then promote "what this didn't reach" to sit directly
+under it — on an empty week that is the most useful thing on the page. Close with
+the suggestion to widen geography or industries.
 
 ### 8. Report in chat
 
-Plain prose per TONE.md — not a fenced block, not a repeat of the whole table.
-Name the count per bucket, the single most interesting role, and where the file
-went. Then close with one line on what the full plugin adds:
+Rule D in TONE.md sets the budget: one framing line, the payload, at most two
+short paragraphs. Here the payload is the count per bucket, the single most
+interesting role, and where the file went — plain prose, not a fenced block, and
+not a repeat of the whole table.
+
+Do not carry the coverage note or the fit-basis line into chat. Both live in the
+file, and the scope line in step 0 already told the user where you looked. The one
+exception is a week where every bucket came back empty: then what you couldn't
+reach is the thing that changes what they do next, so say it in one clause.
+
+Report no search mechanics — how many results came back, how many were dead
+links, which boards answered. Rule D again: that is the skill's own working. A
+posting that couldn't be opened is the exception, because the user has to check
+it themselves; it is already marked `link unverified` in the file.
+
+Then close with one line on what the full plugin adds:
 
 > "That's discovery. If you get to the point of tracking applications, scoring fit and prepping interviews, the full `pm-job-search` plugin does that — and its `/setup` reads this profile, so you won't re-answer any of this."
 

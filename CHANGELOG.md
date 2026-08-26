@@ -27,6 +27,20 @@ without adopting the pipeline tracker.
 - `/setup` in the full plugin now pre-fills from `job-sweep/profile.md`.
 - Five reference files are shared with pm-job-search from a single source under
   `plugin/`; `make sync-sweep` copies them and CI fails the build on drift.
+- The sweep says what it's looking for before it starts — your titles, your
+  industries, where you'll work, and which job boards it reaches. A profile
+  that's drifted out of date shows up in that line, rather than in twenty
+  minutes of results aimed at the wrong level. It doesn't wait for you to
+  confirm; you already asked for the sweep.
+- Each role carries a short reason for where it landed, and every file says what
+  the match was made on: the job title, and the location the posting gives.
+  Nothing here reads the body of a posting or weighs it against your CV, and a
+  strong match means a strong title-and-place match rather than a verdict on the
+  role.
+- Every file closes with what the sweep couldn't reach — companies that post
+  only on their own careers site or through Workday, and anything put up in the
+  last day or two. On a week that comes back empty that moves to the top, where
+  it explains the silence instead of letting it read as an empty market.
 
 ---
 
@@ -55,6 +69,11 @@ skills that had copied them.
 - Role suggestions no longer out-rank the person being asked, and proof points
   and moat move out of onboarding into `/today`.
 - Found roles are shown as a table, without tier labels or scores.
+- Chat summaries have a length budget: one line of framing, the result, and at
+  most two short paragraphs. A set of comparable things — roles, companies,
+  options — is a table sorted best-first with a short reason against each row.
+  What the skill did to get there, how many results came back and which sources
+  answered, is no longer reported; it was never yours to act on.
 - `/today`'s heads-up items each carry an action, and its pipeline state is
   reduced to counts and progress.
 - Two voice rules added: a question must state what the product does with the

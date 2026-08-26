@@ -18,13 +18,13 @@ for a CV", no restating the branch you took. The user sees only the one line the
 branch below prints, and nothing before it.
 
 **Branch A — a `cv.*` file exists but in an unreadable format** (`.docx`,
-`.pages`, `.rtf`, or anything else). Before printing, substitute BOTH
-placeholders: `<state directory>` becomes the path the calling skill states
-below, and `<ext>` becomes the actual extension you found. A line printed with
-either placeholder still in it is a bug — it sends the user to convert a file
-that isn't there. Then print exactly this one line and continue without the CV:
+`.pages`, `.rtf`, or anything else). Say this much and no more, then continue
+without the CV:
 
-> `Found <state directory>cv.<ext>. Readable formats are .md, .txt, or .pdf — convert your CV first if you want me to draft from it.`
+> `Your CV is in a format I can't open. Save it as a PDF or plain text and say 'ready', or carry on and I'll just ask you the questions.`
+
+Do not name the file, the folder or the extensions you tried. The user knows
+which CV they have; what they need is what to do next.
 
 **Branch B — no `cv.*` file exists at all.** Branch A's line does NOT apply here;
 printing it, or any narrated variant of it, when there is no CV file is the most
@@ -33,13 +33,28 @@ directory and any scaffold files that go with it (`/setup` states `userdata/`
 plus the three `.gitkeep` files; `job-sweep` states `job-sweep/` with no scaffold
 files). Create that directory and those scaffold files, if any, FIRST, so the
 user has somewhere to put it. Then substitute `<state directory>` with the path
-the calling skill stated — again, a printed placeholder is a bug — and say
-exactly this, with nothing before it:
+the calling skill stated — a printed placeholder is a bug — and say something
+close to this, with nothing before it:
 
-> `I've created <state directory> for you — drop your CV there as cv.md, cv.txt, or cv.pdf. Say 'ready' when it's in.`
+> `Drop your CV into <state directory> and I'll pull your details out of it — say 'ready' when it's there. Or skip, and I'll just ask you instead.`
 
-When the user says ready, re-detect. Still absent → continue without a CV; every
-step below simply has no pre-filled value.
+Three things this line is doing, all of them deliberate:
+
+- **It names the folder and nothing else.** Not the filename, not the accepted
+  extensions. "Any format" is true enough — the unreadable case has its own line
+  above — and a list of three extensions is three decisions the user did not ask
+  for.
+- **It offers the skip in the same breath as the ask.** The drop is optional, so
+  a user without a CV to hand must be able to move on from this one message. An
+  ask that can only be answered one way is a blocking ask.
+- **It is one turn, not two.** Do not follow it with a separate "no CV then?"
+  confirmation.
+
+When the user says ready, re-detect. Still absent, or the user skips → continue
+without a CV; every step below simply has no pre-filled value. Say nothing about
+having taken the long way round: a run without a CV is the normal case, not a
+degraded one, and remarking on it ("we'll do it the long way", "you just type
+more") tells the user they picked wrong.
 
 ## The governing rule
 
